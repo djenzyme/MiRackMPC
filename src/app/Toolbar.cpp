@@ -247,8 +247,8 @@ Toolbar::Toolbar() {
 	fileChoice->box.size.x = 70;
 	optionsChoice->box.size.x = 70;
 	// Short labels so "label: value" fits inside each slider instead of spilling onto the rack.
-	wireOpacitySlider->label = "CBL OP";
-	wireTensionSlider->label = "CBL TN";
+	wireOpacitySlider->label = "Cbl Op";
+	wireTensionSlider->label = "Cbl Tn";
 	wireOpacitySlider->box.size.x = 100;
 	wireTensionSlider->box.size.x = 100;
 	zoomSlider->box.size.x = 105;
