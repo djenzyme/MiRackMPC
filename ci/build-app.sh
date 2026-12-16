@@ -84,7 +84,7 @@ fetch "$CURL_URL"
 	--with-openssl --without-libpsl --without-brotli --without-zstd --without-nghttp2 --without-libidn2 \
 	--without-librtmp --without-libssh2 --without-zlib --disable-ldap --disable-ldaps --disable-rtsp \
 	--disable-dict --disable-telnet --disable-tftp --disable-pop3 --disable-imap --disable-smtp \
-	--disable-gopher --disable-mqtt --disable-smb --disable-manual --disable-docs \
+	--disable-gopher --disable-mqtt --disable-smb --disable-manual --disable-docs --disable-symbol-hiding \
 	--with-ca-bundle=/etc/ssl/certs/ca-certificates.crt --with-ca-path=/etc/ssl/certs > /dev/null &&
   make -j "$JOBS" > /dev/null && make install > /dev/null )
 
@@ -138,10 +138,11 @@ for f in "$L/app/bin/"* "$L/app/lib/"*; do
 done
 step "symbols plugins need from miRack"
 missing=0
+nm -D --defined-only Rack > "$SRC/rack-symbols.txt"
 for s in ARM__powf json_object_key_to_iter json_loadf speex_resampler_set_input_stride curl_easy_perform \
 	_ZN4rack11LightWidget4drawEP10NVGcontext; do
 	if [ -n "${LOCAL_TEST:-}" ] && [ "$s" = ARM__powf ]; then continue; fi
-	nm -D --defined-only Rack | grep -qw "$s" && echo "   ok $s" || { echo "   MISSING $s"; missing=1; }
+	grep -qw "$s" "$SRC/rack-symbols.txt" && echo "   ok $s" || { echo "   MISSING $s"; missing=1; }
 done
 [ $missing = 0 ] || { echo "miRack does not export symbols plugins need" >&2; exit 1; }
 rm -rf "$SRC"

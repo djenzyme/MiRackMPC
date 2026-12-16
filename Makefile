@@ -41,8 +41,8 @@ ifdef MPC
 	# Plugins link against symbols in the Rack binary (-rdynamic), so whole static libraries
 	# they rely on are linked in, not just the parts Rack itself uses.
 	LDFLAGS += -rdynamic -Ldep/lib \
-		-Wl,--whole-archive -ljansson -lspeexdsp -Wl,--no-whole-archive \
-		-Wl,-Bstatic -lzip -lrtmidi -lrtaudio -lcurl -lssl -lcrypto -lz -Wl,-Bdynamic \
+		-Wl,--whole-archive -ljansson -lspeexdsp -lcurl -Wl,--no-whole-archive \
+		-Wl,-Bstatic -lzip -lrtmidi -lrtaudio -lssl -lcrypto -lz -Wl,-Bdynamic \
 		$(shell pkg-config --libs sdl2) -lGLESv2 -lasound -lpthread -ldl
 ifneq (,$(findstring arm,$(CPU)))
 	LDFLAGS += -Wl,--whole-archive dep/lib/libmathlib_static.a -Wl,--no-whole-archive
