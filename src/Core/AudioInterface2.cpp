@@ -162,8 +162,12 @@ struct AudioInterfaceWidget2 : ModuleWidget {
 		audioWidget->onChange(e);
 		addChild(audioWidget);
 
-#ifdef ARCH_WEB
+#if defined(ARCH_WEB)
 		module->audioIO.setDevice(0, 0);
+#elif defined(MPC)
+		// Connect to the MPC's outputs straight away; a patch loaded afterwards does the same.
+		if (module->audioIO.device < 0)
+			module->audioIO.setDevice(0, 0);
 #endif
 	}
 

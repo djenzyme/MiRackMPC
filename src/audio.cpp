@@ -6,8 +6,20 @@
 
 namespace rack {
 
+#ifdef MPC
+// MPC build: one fixed output (src/mpc/mpc_audio.cpp) instead of RtAudio.
+static const int MPC_DRIVER = 9000;
+std::string mpcAudioDeviceName();
+bool mpcAudioOpen(AudioIO *io, int *sampleRate, int *blockSize);
+void mpcAudioClose(AudioIO *io);
+#endif
+
 
 AudioIO::AudioIO() {
+#ifdef MPC
+	driver = MPC_DRIVER;
+	return;
+#endif
 #ifndef ARCH_WEB
 	setDriver(RtAudio::UNSPECIFIED);
 #endif
@@ -18,6 +30,9 @@ AudioIO::~AudioIO() {
 }
 
 std::vector<int> AudioIO::getDrivers() {
+#ifdef MPC
+	return {MPC_DRIVER};
+#endif
 	std::vector<int> drivers;
 #ifndef ARCH_WEB
 	std::vector<RtAudio::Api> apis;
@@ -31,6 +46,9 @@ std::vector<int> AudioIO::getDrivers() {
 }
 
 std::string AudioIO::getDriverName(int driver) {
+#ifdef MPC
+	return "MPC";
+#endif
 #ifndef ARCH_WEB
 	switch (driver) {
 		case RtAudio::UNSPECIFIED: return "Unspecified";
@@ -52,6 +70,11 @@ std::string AudioIO::getDriverName(int driver) {
 }
 
 void AudioIO::setDriver(int driver) {
+#ifdef MPC
+	setDevice(-1, 0);
+	this->driver = MPC_DRIVER;
+	return;
+#endif
 #ifndef ARCH_WEB
 	// Close device
 	setDevice(-1, 0);
@@ -75,6 +98,9 @@ void AudioIO::setDriver(int driver) {
 }
 
 int AudioIO::getDeviceCount() {
+#ifdef MPC
+	return 1;
+#endif
 #ifndef ARCH_WEB
 	if (rtAudio) {
 		return rtAudio->getDeviceCount();
@@ -114,6 +140,9 @@ bool AudioIO::getDeviceInfo(int device, RtAudio::DeviceInfo *deviceInfo) {
 #endif
 
 int AudioIO::getDeviceChannels(int device) {
+#ifdef MPC
+	return device == 0 ? 2 : 0;
+#endif
 #ifndef ARCH_WEB
 	if (device < 0)
 		return 0;
@@ -135,6 +164,9 @@ int AudioIO::getDeviceChannels(int device) {
 std::string AudioIO::getDeviceName(int device) {
 	if (device < 0)
 		return "";
+#ifdef MPC
+	return "MPC";
+#endif
 
 #ifndef ARCH_WEB
 	if (rtAudio) {
@@ -154,6 +186,9 @@ std::string AudioIO::getDeviceName(int device) {
 std::string AudioIO::getDeviceDetail(int device, int offset) {
 	if (device < 0)
 		return "";
+#ifdef MPC
+	return "MPC out 1/2";
+#endif
 
 #ifndef ARCH_WEB
 	if (rtAudio) {
@@ -188,6 +223,9 @@ void AudioIO::setDevice(int device, int offset) {
 }
 
 std::vector<int> AudioIO::getSampleRates() {
+#ifdef MPC
+	return {44100, 48000};
+#endif
 #ifndef ARCH_WEB
 	if (rtAudio) {
 		try {
@@ -261,6 +299,22 @@ extern "C" void processAudioJS(int blockSize) {
 void AudioIO::openStream() {
 	if (device < 0)
 		return;
+#ifdef MPC
+	{
+		int sr = sampleRate > 0 ? sampleRate : 48000;
+		int bs = max(blockSize, 128);
+		setChannels(2, 0);
+		if (!mpcAudioOpen(this, &sr, &bs)) {
+			setChannels(0, 0);
+			return;
+		}
+		sampleRate = sr;
+		blockSize = bs;
+		engineSetSampleRate(sampleRate);
+		onOpenStream();
+		return;
+	}
+#endif
 
 #ifndef ARCH_WEB
 	if (rtAudio) {
@@ -362,6 +416,11 @@ void AudioIO::openStream() {
 
 void AudioIO::closeStream() {
 	setChannels(0, 0);
+#ifdef MPC
+	mpcAudioClose(this);
+	onCloseStream();
+	return;
+#endif
 
 #ifndef ARCH_WEB
 	if (rtAudio) {
@@ -416,7 +475,13 @@ void AudioIO::fromJson(json_t *rootJ) {
 	if (driverJ)
 		setDriver(json_number_value(driverJ));
 
+#ifdef MPC
+	// Always the MPC's outputs, whatever device the patch was saved with.
+	device = 0;
+	json_t *deviceNameJ = NULL;
+#else
 	json_t *deviceNameJ = json_object_get(rootJ, "deviceName");
+#endif
 	if (deviceNameJ) {
 		std::string deviceName = json_string_value(deviceNameJ);
 		// Search for device ID with equal name

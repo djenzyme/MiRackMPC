@@ -1,7 +1,8 @@
 #!/bin/sh
 # miRack launcher for the MPC Live III (MPC 3.11+, Launchers enhancement on).
 # Stops the MPC software, runs miRack full screen, and restarts the MPC software when miRack closes
-# (Exit to MPC button, or hold STOP for 1 s; still held 5 s later force-quits a hung miRack).
+# (Exit to MPC button, hold STOP for 1 s, or hold three fingers on the screen for 2 s;
+# keep holding 5 s longer to force-quit a hung miRack).
 #
 # Card layout (this folder = Launchers/miRack/ on the SD card):
 #   app/      miRack program, libraries and resources
@@ -73,7 +74,7 @@ export SDL_VIDEODRIVER=kmsdrm
 "$T/bin/Rack" > "$D/user/mirack-log.txt" 2>&1 &
 PID=$!
 echo "miRack pid $PID"
-"$T/bin/mpc-exit-button" "$PID" "$EXIT_NOTE" "$EXIT_HOLD_MS" "$LOG" &
+"$T/bin/mpc-exit-button" "$PID" "$EXIT_NOTE" "$EXIT_HOLD_MS" "$LOG" /dev/input/event2 &
 wait "$PID"
 echo "miRack exited with status $?"
 sync

@@ -85,6 +85,13 @@ void do_work(int qq)
 {
     pthread_t tID = pthread_self();
     sched_param prio = { 15 };
+#ifdef MPC
+    // These workers spin while waiting on each other; at real-time priority a stall can starve
+    // the whole MPC (it froze and needed a hard reset). Opt in with MIRACK_RT=1.
+    if (!getenv("MIRACK_RT")) {
+        info("DSP thread at normal priority");
+    } else
+#endif
     if (!pthread_setschedparam(tID, SCHED_RR, &prio))
         info("Set higher priority for audio thread.");
     else

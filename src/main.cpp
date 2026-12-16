@@ -64,6 +64,14 @@ extern "C" void main2() {
 
 	gRackWidget->savePatch(assetHidden("autosave.vcv"));
 	settingsSave(assetHidden("settings.json"));
+#ifdef MPC
+	// Patch and settings are saved. Tearing modules down can block on the audio stream, and the MPC
+	// software is about to take the screen and sound back anyway: leave now.
+	info("Exiting");
+	fflush(stdout);
+	sync();
+	_exit(0);
+#endif
 	appDestroy();
 	windowDestroy();
 #ifndef ARCH_WEB
@@ -76,6 +84,11 @@ extern "C" void main2() {
 }
 
 int main(int argc, char* argv[]) {
+#ifdef MPC
+	// The log goes to a file on the SD card: write it line by line so a hang or power-off keeps it.
+	setvbuf(stdout, NULL, _IOLBF, 0);
+	setvbuf(stderr, NULL, _IONBF, 0);
+#endif
 	randomInit();
 	assetInit();
 	loggerInit();

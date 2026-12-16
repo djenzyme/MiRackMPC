@@ -46,7 +46,7 @@ jobs:
         run: |
           apt-get update
           apt-get install -y --no-install-recommends build-essential git ca-certificates curl wget cmake \
-            autoconf automake libtool pkg-config jq zip unzip perl python3 binutils libgles-dev libegl-dev
+            autoconf automake libtool pkg-config jq zip unzip perl python3 binutils xxd libgles-dev libegl-dev
           git config --global --add safe.directory '*'
       - uses: actions/checkout@v4
       - name: Prepare plugin SDK from this repo
@@ -106,6 +106,13 @@ jobs:
           fi
           echo "module packs in launcher: $(ls "$dest" | wc -l)"
           ls "$dest"
+      - uses: actions/checkout@v4
+        with:
+          path: src
+      - name: Check every module pack can load
+        run: |
+          bash src/ci/check-plugin-symbols.sh pkg/Launchers/miRack/app/bin/Rack pkg/Launchers/miRack/plugins | tee check.txt
+          cat check.txt >> pkg/Launchers/miRack/plugin-build-report.txt
       - uses: actions/upload-artifact@v4
         with:
           name: miRack-MPC-Launcher

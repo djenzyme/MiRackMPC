@@ -1,5 +1,5 @@
 /*
- * mpc-exit-button <pid> [note] [hold_ms] [log file]
+ * mpc-exit-button <pid> [note] [hold_ms] [log file] [touch device]
  *
  * Watches the MPC's own buttons through the ALSA sequencer and closes <pid> when a button is held:
  * held for hold_ms (default 1000) -> SIGTERM, so miRack saves its patch and quits;
@@ -10,9 +10,15 @@
  * gear never trigger it. The first 60 notes seen are written to the log file (if given), so a
  * different button can be picked.
  *
+ * Second way out that needs no MIDI: hold three or more fingers on the touch screen (default
+ * /dev/input/event2, read alongside the app) for 2 s -> SIGTERM; still held 5 s later -> SIGKILL.
+ *
  * Exits by itself when <pid> is gone. Build: cc -O2 -o mpc-exit-button mpc-exit-button.c -lasound
  */
 #include <alsa/asoundlib.h>
+#include <fcntl.h>
+#include <linux/input.h>
+#include <unistd.h>
 #include <errno.h>
 #include <poll.h>
 #include <signal.h>
@@ -68,6 +74,7 @@ int main(int argc, char **argv) {
 	int note = argc > 2 ? (int)strtol(argv[2], NULL, 0) : 0x51;
 	int holdMs = argc > 3 ? atoi(argv[3]) : 1000;
 	FILE *log = argc > 4 ? fopen(argv[4], "a") : NULL;
+	const char *touchDev = argc > 5 ? argv[5] : "/dev/input/event2";
 	if (log) setvbuf(log, NULL, _IOLBF, 0);
 
 	snd_seq_t *seq;
@@ -81,15 +88,57 @@ int main(int argc, char **argv) {
 	if (log) fprintf(log, "exit-button: pid %d, note 0x%02x, hold %d ms, %d port(s)\n", (int)pid, note, holdMs, watched);
 
 	int npfd = snd_seq_poll_descriptors_count(seq, POLLIN);
-	struct pollfd *pfd = calloc(npfd, sizeof(*pfd));
+	struct pollfd *pfd = calloc(npfd + 1, sizeof(*pfd));
 	snd_seq_poll_descriptors(seq, pfd, npfd, POLLIN);
+
+	/* touch screen: count fingers via multitouch tracking ids (shared read, the app still gets events) */
+	int touchFd = open(touchDev, O_RDONLY | O_NONBLOCK);
+	if (log) fprintf(log, "exit-button: touch %s %s\n", touchDev, touchFd >= 0 ? "open (hold 3 fingers 2 s to exit)" : "not available");
+	int slotActive[16] = {0}, curSlot = 0, nfds = npfd;
+	if (touchFd >= 0) { pfd[npfd].fd = touchFd; pfd[npfd].events = POLLIN; nfds++; }
+	long long touchSince = -1;
+	int touchTerm = 0;
 
 	long long heldSince = -1;
 	int termSent = 0, logged = 0;
 	while (alive(pid)) {
-		poll(pfd, npfd, 100);
+		poll(pfd, nfds, 100);
+		if (touchFd >= 0) {
+			struct input_event ie;
+			while (read(touchFd, &ie, sizeof(ie)) == sizeof(ie)) {
+				if (ie.type == EV_ABS && ie.code == ABS_MT_SLOT)
+					curSlot = ie.value >= 0 && ie.value < 16 ? ie.value : 0;
+				else if (ie.type == EV_ABS && ie.code == ABS_MT_TRACKING_ID)
+					slotActive[curSlot] = ie.value >= 0;
+			}
+			int fingers = 0;
+			for (int i = 0; i < 16; i++) fingers += slotActive[i];
+			if (fingers >= 3) {
+				if (touchSince < 0) touchSince = nowMs();
+				long long held = nowMs() - touchSince;
+				if (!touchTerm && held >= 2000) {
+					if (log) fprintf(log, "exit-button: %d fingers held, sending SIGTERM\n", fingers);
+					kill(pid, SIGTERM);
+					touchTerm = 1;
+				}
+				else if (touchTerm && held >= 7000) {
+					if (log) fprintf(log, "exit-button: fingers still held, sending SIGKILL\n");
+					kill(pid, SIGKILL);
+					touchSince = -1;
+				}
+			}
+			else {
+				touchSince = -1;
+				touchTerm = 0;
+			}
+		}
 		snd_seq_event_t *ev;
 		while (snd_seq_event_input(seq, &ev) >= 0 && ev) {
+			if (log && logged < 60 && ev->type != SND_SEQ_EVENT_NOTEON && ev->type != SND_SEQ_EVENT_NOTEOFF) {
+				fprintf(log, "exit-button: event type %d from %d:%d (ch %d, data %d/%d)\n", ev->type, ev->source.client,
+					ev->source.port, ev->data.control.channel + 1, ev->data.control.param, ev->data.control.value);
+				logged++;
+			}
 			if (ev->type == SND_SEQ_EVENT_NOTEON || ev->type == SND_SEQ_EVENT_NOTEOFF) {
 				int on = ev->type == SND_SEQ_EVENT_NOTEON && ev->data.note.velocity > 0;
 				if (log && logged < 60) {
