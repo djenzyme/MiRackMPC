@@ -43,12 +43,12 @@ PG-Instruments	https://github.com/imekon/PG-Instruments	09dd62212006194f398d583c
 PvC	https://github.com/phdsg/PvC	37749dd7f15e6c29d0a7a408116275b24cfc6a9d	
 Qwelk	https://github.com/raincheque/qwelk	f62ec1e88e6630540b9fbdcbc018653c4a7bc5a5	
 RJModules	https://github.com/Miserlou/RJModules	334ec3a6e032aeb117b3a6a16e038640f662e59e	
-RODENTMODULES	https://github.com/RODENTCAT/RODENTMODULES	465f7c9c774b779583b7411de10b7aa54083e4da	
+#RODENTMODULES	https://github.com/RODENTCAT/RODENTMODULES	465f7c9c774b779583b7411de10b7aa54083e4da	skipped: repository has no licence, so builds can't be redistributed
 SerialRacker	https://github.com/apbianco/SerialRacker	d9ee185945267e124664828a1cffe5dc56da96de	
 Southpole	https://github.com/gbrandt1/southpole-vcvrack	197918ac1b4ce857f7ca1927b8827f8d90d08e50	
 #Southpole-parasites	https://github.com/gbrandt1/southpole-vcvrack	197918ac1b4ce857f7ca1927b8827f8d90d08e50	skipped: alternative build of Southpole with the same plugin name (overwrites it); marked skip by miRack
 SubmarineFree	https://github.com/david-c14/SubmarineFree	c7e78414ae627364ee4e85981b4aa157d0615aeb	
-SubmarinePrototype	https://github.com/david-c14/submarine-prototype-vcv	74fd688aa0ff8798d92825fe4617f5a0c0ecfba0	
+#SubmarinePrototype	https://github.com/david-c14/submarine-prototype-vcv	74fd688aa0ff8798d92825fe4617f5a0c0ecfba0	skipped: repository has no licence, so builds can't be redistributed
 SynthKit	https://github.com/JerrySievert/SynthKit	53590e11c238f47fe73f214360ff6325571a2f1f	
 Valley	https://github.com/ValleyAudio/ValleyRackFree	3075a199796b18a300b96bb87b271b225d00d304	
 alto777_LFSR	https://github.com/alto777/LFSR	2ff840f2c21ee963f6f12fb9e071b1efb81f0859	
@@ -64,7 +64,7 @@ mscHack	https://github.com/miRackModular/VCV-Rack-Plugins	e5138d7cc7142b7bfda014
 mtsch-plugins	https://github.com/mtsch/mtsch-vcvrack-plugins	ac839638f164add2071a1a4fad1e166b02bd615d	
 s-ol	https://github.com/s-ol/vcvmods	39c442bd759e228819de4a788375a0ac926c089a	
 squinkylabs-plug1	https://github.com/miRackModular/SquinkyVCV	8995248f59c4b855d3e76f5636082cba70891b86	
-tnorris-BostonBrightonModules	https://github.com/tnorris/BBI.git	084a35690852e3452969752c32748411f72bd7f6	
+#tnorris-BostonBrightonModules	https://github.com/tnorris/BBI.git	084a35690852e3452969752c32748411f72bd7f6	skipped: repository has no licence, so builds can't be redistributed
 trowaSoft	https://github.com/j4s0n-c/trowaSoft-VCV	6aeeea8beca57d0254ea296e0be372e184c3659b	
 #ImpromptuModular	https://github.com/miRackModular/ImpromptuModular	a00647e05745180e69070dbb7170bf18fb120fe9	skipped: 0.6 history deleted upstream; miRack fork is the later iOS port and does not compile against Pi miRack
 SonusModular	https://gitlab.com/sonusdept/sonusmodular	auto	

@@ -1,0 +1,41 @@
+**miRack** (an optimised fork of VCV Rack 0.6) running on the **Akai MPC Live III** through the MPC 3.11
+Launchers enhancement, with 56 module packs.
+
+> Unofficial. Not made or endorsed by Akai, VCV or the miRack developer. miRack stops the MPC software
+> while it runs and restarts it when you exit. Tested on one MPC Live III; use at your own risk.
+
+## Install
+
+1. Unzip and copy the `Launchers` folder to the top level of the MPC's **SD card** (merge with an existing
+   `Launchers` folder if you have one).
+2. On the MPC: Preferences > Enhancements > **Enable Enhancements**.
+3. **Save your MPC project**, then open the mode menu, go to the page after the last page of modes and
+   press **miRack**.
+
+## Using it
+
+- One finger: press, turn knobs, drag cables. Two fingers: scroll. Pinch: zoom (or the Zoom slider).
+- **Right click** on the toolbar makes your next touch a right click (module menus, delete).
+- Sound goes to the MPC's main outputs 1/2 automatically (44.1 kHz) through the Audio Out module.
+- **DSP** on the toolbar shows how much of the audio time the modules use (red above 85%).
+- Back to the MPC: **Exit to MPC** on the toolbar, **hold STOP for 1 s**, or **hold three fingers on the
+  screen for 2 s**. Keep holding 5 s longer to force-quit.
+- Patches: File > Save As names them `Patch 001`, `Patch 002`, ... in `Launchers/miRack/user/patches/`;
+  File > Open lists them, newest first. The patch is also saved on exit and reloaded next time.
+- Recordings (Recorder module, Aaron-MicroTools) are saved as 16-bit WAV in `miRack Recordings` at the
+  top of the SD card, ready to load in the MPC's browser. The file is written when you stop recording.
+- Logs for troubleshooting: `Launchers/miRack/launch-log.txt` and `Launchers/miRack/user/mirack-log.txt`.
+
+Not yet: an on-screen keyboard (plug in a USB keyboard to type names), audio input, loading your own
+samples into sampler modules.
+
+## Licences and source
+
+- miRack and VCV Rack source: BSD-3-Clause. Stock component graphics: CC BY-NC 4.0 (Grayscale),
+  non-commercial use only. Bundled libraries: see `app/LICENSE-dist.txt`.
+- Each module pack keeps its own licence file in its folder under `plugins/`. Several are GPL, and some
+  panel graphics are non-commercial Creative Commons, so this release is free and must stay that way.
+- Source for everything: this repository (the MPC changes), and for each module pack the exact upstream
+  commit listed in [`ci/pins.tsv`](ci/pins.tsv) plus the small build fixes in [`ci/patches/`](ci/patches/).
+- Packs left out because their repositories have no licence: RODENTMODULES, SubmarinePrototype,
+  tnorris-BostonBrightonModules.

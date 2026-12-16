@@ -13,6 +13,7 @@ on:
         default: "all"
   push:
     branches: [master, main]
+    tags: ["v*"]
 
 jobs:
   app:
@@ -83,6 +84,8 @@ jobs:
     needs: [app, plugins]
     if: always() && needs.app.result == 'success'
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write   # to publish a GitHub Release for version tags
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -117,3 +120,14 @@ jobs:
         with:
           name: miRack-MPC-Launcher
           path: pkg
+      - name: Publish GitHub Release (version tags only)
+        if: startsWith(github.ref, 'refs/tags/v') && needs.plugins.result == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$GITHUB_REF_NAME"
+          zipname="miRack-MPC-Live-III-$tag.zip"
+          (cd pkg && zip -qr "../$zipname" Launchers)
+          ls -la "$zipname"
+          gh release create "$tag" "$zipname" -R "$GITHUB_REPOSITORY" \
+            --title "miRack for MPC Live III $tag" --notes-file src/mpc/RELEASE_NOTES.md

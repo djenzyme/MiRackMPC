@@ -6,8 +6,9 @@ Launchers enhancement. Not affiliated with Akai, VCV or the miRack developer.
 
 ## Install
 
-1. Download the `miRack-MPC-Launcher` artifact from the latest GitHub Actions run and unzip it to the
-   root of the MPC's **SD card** (exFAT). You get `Launchers/miRack/`.
+1. Download the zip from the latest [release](../../releases) (or the `miRack-MPC-Launcher` artifact
+   of the latest Actions run) and copy its `Launchers` folder to the root of the MPC's **SD card**
+   (exFAT). You get `Launchers/miRack/`.
 2. On the MPC: Preferences > Enhancements > **Enable Enhancements** (Launchers is ticked).
 3. **Save your MPC project first**: the launcher closes the MPC software.
 4. Open the mode menu, go to the page after the last page of modes, press **miRack**.
@@ -19,12 +20,13 @@ Launchers enhancement. Not affiliated with Akai, VCV or the miRack developer.
 | Press / turn a knob | Touch and drag with one finger |
 | Scroll the rack | Drag with two fingers |
 | Zoom | Pinch, or the Zoom slider |
-| Right-click (module menus, delete) | Tap **RMB** on the toolbar, then tap the module |
-| Back to the MPC | **Exit to MPC** on the toolbar (or File > Exit to MPC), or **hold STOP for 1 s** |
-| Force-quit a hung miRack | Keep holding STOP for another 5 s |
+| Right-click (module menus, delete) | Tap **Right click** on the toolbar, then tap the module |
+| Back to the MPC | **Exit to MPC** on the toolbar (or File > Exit to MPC), **hold STOP for 1 s**, or **hold three fingers on the screen for 2 s** |
+| Force-quit a hung miRack | Keep holding (STOP or fingers) for another 5 s |
+| How busy the audio engine is | **DSP** on the toolbar (red above 85%) |
 
 The MPC's pads, knobs and buttons appear as a MIDI device ("MPC LIVE III") in miRack's MIDI modules.
-Pick the MPC's audio outputs in the Audio module.
+The Audio Out module connects to the MPC's main outputs 1/2 by itself, at 44.1 kHz.
 
 ## Files
 
@@ -62,6 +64,10 @@ At the top of `Launchers/miRack/run.sh`:
   buffer and turns it onto the portrait panel, and turns touch input to match.
 - `src/mpc/osdialog_mpc.c` and `src/mpc/mpc.cpp` replace desktop file dialogs with touch menus and
   automatic file names.
+- `src/mpc/mpc_audio.cpp` plays through one fixed ALSA device (`plughw:0,0`) instead of RtAudio, whose
+  device probing hung the MPC.
+- `mpc/mpc-exit-button.c` watches the STOP button (ALSA sequencer) and the touch screen to close miRack.
+- Pushing a tag such as `v1.1` builds everything and publishes a GitHub Release.
 - Everything is built with `make MPC=1`; other builds are unchanged.
 - The SD card is mounted noexec, so the launcher copies the program and each `plugin.so` to RAM
   (`/tmp/mirack`) and links the rest of each plugin folder back to the card.
