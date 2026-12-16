@@ -392,11 +392,39 @@ static void flushPendingPress(GLFWwindow *win) {
 	}
 }
 
+/* Forget all fingers: release a held press, end any gesture. Used when our count disagrees with
+ * SDL's (a lost "finger up" would otherwise leave every later touch looking like a gesture). */
+static void resetTouch(GLFWwindow *win) {
+	fprintf(stderr, "glfw-sdl: touch resync (tracked %d finger(s), SDL had fewer)\n", T.count);
+	if (T.pressed) {
+		sendButton(win, GLFW_MOUSE_BUTTON_LEFT, GLFW_RELEASE);
+		T.pressed = 0;
+	}
+	T.count = 0;
+	T.pending = 0;
+	T.gesture = 0;
+	T.zooming = 0;
+	T.moved = 0;
+}
+
 static void handleFinger(GLFWwindow *win, const SDL_TouchFingerEvent *e) {
 	double px = e->x * win->panelW, py = e->y * win->panelH, x, y;
 	panelToWindow(G.touchRotation, win, px, py, &x, &y);
 
+	if (e->type != SDL_FINGERMOTION)
+		fprintf(stderr, "glfw-sdl: finger %lld %s at %.0f,%.0f (tracked %d, SDL %d)\n", (long long)e->fingerId,
+			e->type == SDL_FINGERDOWN ? "down" : "up", x, y, T.count, SDL_GetNumTouchFingers(e->touchId));
+
 	if (e->type == SDL_FINGERDOWN) {
+		/* SDL's own finger list is the truth: if it holds only this finger, nothing else is down. */
+		if (T.count > 0 && SDL_GetNumTouchFingers(e->touchId) <= 1)
+			resetTouch(win);
+		int existing = findFinger(e->fingerId);
+		if (existing >= 0) {
+			T.x[existing] = x;
+			T.y[existing] = y;
+			return;
+		}
 		if (T.count < MAX_FINGERS) {
 			T.id[T.count] = e->fingerId;
 			T.x[T.count] = x;
@@ -437,6 +465,15 @@ static void handleFinger(GLFWwindow *win, const SDL_TouchFingerEvent *e) {
 	}
 
 	/* SDL_FINGERUP */
+	if (SDL_GetNumTouchFingers(e->touchId) == 0 && T.count > 1) {
+		/* SDL says the screen is clear but we still track others: we missed their "up" */
+		int wasGesture = T.gesture;
+		resetTouch(win);
+		if (!wasGesture) {
+			setCursor(win, x, y);
+		}
+		return;
+	}
 	for (int j = i; j < T.count - 1; j++) {
 		T.id[j] = T.id[j + 1];
 		T.x[j] = T.x[j + 1];
