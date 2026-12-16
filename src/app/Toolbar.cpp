@@ -242,6 +242,16 @@ Toolbar::Toolbar() {
 	addModuleButton->box.size.x = 100;
 	layoutLeft->addChild(addModuleButton);
 
+#ifdef MPC
+	// Fit the 7" screen at UI scale 1.5 (about 850 units wide) with the meter and Exit button.
+	fileChoice->box.size.x = 70;
+	optionsChoice->box.size.x = 70;
+	wireOpacitySlider->box.size.x = 90;
+	wireTensionSlider->box.size.x = 90;
+	zoomSlider->box.size.x = 110;
+	addModuleButton->box.size.x = 95;
+#endif
+
 #ifdef TOUCH
 	layoutRight = new SequentialLayout();
 	layoutRight->padding = Vec(5, 5);
@@ -263,7 +273,7 @@ Toolbar::Toolbar() {
 	auto rmbButton = new RMBButton();
 #ifdef MPC
 	rmbButton->text = "Right click";
-	rmbButton->box.size.x = 90;
+	rmbButton->box.size.x = 85;
 #else
 	rmbButton->text = "RMB";
 	rmbButton->box.size.x = BND_WIDGET_HEIGHT*2.5;
@@ -278,9 +288,22 @@ Toolbar::Toolbar() {
 			windowClose();
 		}
 	};
+	// DSP load meter
+	struct DspMeter : Label {
+		void step() override {
+			int pct = (int) roundf(engineGetLoad() * 100.f);
+			text = stringf("DSP %d%%", pct);
+			color = pct > 85 ? nvgRGB(0xff, 0x50, 0x40) : bndGetTheme()->regularTheme.textColor;
+			Label::step();
+		}
+	};
+	auto dspMeter = new DspMeter();
+	dspMeter->box.size.x = 70;
+	layoutRight->addChild(dspMeter);
+
 	auto exitButton = new ExitButton();
 	exitButton->text = "Exit to MPC";
-	exitButton->box.size.x = 100;
+	exitButton->box.size.x = 90;
 	layoutRight->addChild(exitButton);
 #endif
 

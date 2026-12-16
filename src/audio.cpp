@@ -224,7 +224,7 @@ void AudioIO::setDevice(int device, int offset) {
 
 std::vector<int> AudioIO::getSampleRates() {
 #ifdef MPC
-	return {44100, 48000};
+	return {44100};   // the MPC's audio runs at 44.1 kHz
 #endif
 #ifndef ARCH_WEB
 	if (rtAudio) {
@@ -301,7 +301,7 @@ void AudioIO::openStream() {
 		return;
 #ifdef MPC
 	{
-		int sr = sampleRate > 0 ? sampleRate : 48000;
+		int sr = 44100;   // the MPC's native rate; patches saved at other rates play at 44.1 kHz here
 		int bs = max(blockSize, 128);
 		setChannels(2, 0);
 		if (!mpcAudioOpen(this, &sr, &bs)) {

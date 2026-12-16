@@ -126,6 +126,8 @@ void engineSetParam(Module *module, int paramId, float value);
 void engineSetParamSmooth(Module *module, int paramId, float value);
 void engineSetSampleRate(float sampleRate);
 float engineGetSampleRate();
+/** Share of each audio block's time spent running modules (smoothed; 1 = just keeping up). */
+float engineGetLoad();
 /** Returns the inverse of the current sample rate */
 float engineGetSampleTime();
 

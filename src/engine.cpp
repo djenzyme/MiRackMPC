@@ -41,6 +41,15 @@ moodycamel::ProducerToken *ptoks[10];
 moodycamel::ConsumerToken *ctoks[10];
 volatile int runningt;
 
+// DSP load: time from handing a block to the workers until the last one finishes, as a share of
+// the block's duration (1.0 = the engine only just keeps up). Smoothed. Shown on the MPC toolbar.
+static std::chrono::steady_clock::time_point blockStart;
+static int blockSteps = 0;
+static float engineLoad = 0.f;
+float engineGetLoad() {
+    return engineLoad;
+}
+
 tthread::mutex m;
 tthread::condition_variable cond;
 tthread::condition_variable cond2;
@@ -141,6 +150,11 @@ void do_work(int qq)
 
         m.lock();
         runningt--;
+        if (runningt == 0 && blockSteps > 0) {
+            double busy = std::chrono::duration<double>(std::chrono::steady_clock::now() - blockStart).count();
+            float load = (float) (busy / (blockSteps * (double) sampleTime));
+            engineLoad += (load - engineLoad) * 0.05f;
+        }
         __sync_synchronize();
         cond2.notify_all();
     }
@@ -256,6 +270,8 @@ void engineStepMT(int steps) {
         q.enqueue(*ptoks[0], uow);
     }
 
+    blockStart = std::chrono::steady_clock::now();
+    blockSteps = steps;
     runningt = numWorkers;
     __sync_synchronize();
     m.unlock();

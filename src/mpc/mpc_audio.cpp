@@ -66,8 +66,14 @@ bool mpcAudioOpen(AudioIO *io, int *sampleRate, int *blockSize) {
 	snd_pcm_nonblock(pcm, 0);
 	int rate = *sampleRate > 0 ? *sampleRate : 48000;
 	int frames = *blockSize > 0 ? *blockSize : 256;
+	// Three blocks of buffering first; some rates need more on the MPC, so retry with larger buffers.
 	unsigned latencyUs = (unsigned) (3.0 * frames / rate * 1e6);
-	err = snd_pcm_set_params(pcm, SND_PCM_FORMAT_FLOAT_LE, SND_PCM_ACCESS_RW_INTERLEAVED, 2, rate, 1, latencyUs);
+	err = -1;
+	for (int attempt = 0; attempt < 4 && err < 0; attempt++, latencyUs *= 2) {
+		err = snd_pcm_set_params(pcm, SND_PCM_FORMAT_FLOAT_LE, SND_PCM_ACCESS_RW_INTERLEAVED, 2, rate, 1, latencyUs);
+		if (err < 0)
+			info("MPC audio: %d Hz with %u us buffer refused (%s)%s", rate, latencyUs, snd_strerror(err), attempt < 3 ? ", retrying" : "");
+	}
 	if (err < 0) {
 		warn("MPC audio: cannot set %d Hz stereo float on %s: %s", rate, dev.c_str(), snd_strerror(err));
 		snd_pcm_close(pcm);
