@@ -67,7 +67,8 @@ At the top of `Launchers/miRack/run.sh`:
 - `src/mpc/mpc_audio.cpp` plays through one fixed ALSA device (`plughw:0,0`) instead of RtAudio, whose
   device probing hung the MPC.
 - `mpc/mpc-exit-button.c` watches the STOP button (ALSA sequencer) and the touch screen to close miRack.
-- Pushing a tag such as `v1.1` builds everything and publishes a GitHub Release.
+- Changing the version in `mpc/VERSION` (e.g. to `v1.1`) and committing builds everything and publishes
+  a GitHub Release with that name (pushing a `v*` tag works too).
 - Everything is built with `make MPC=1`; other builds are unchanged.
 - The SD card is mounted noexec, so the launcher copies the program and each `plugin.so` to RAM
   (`/tmp/mirack`) and links the rest of each plugin folder back to the card.
