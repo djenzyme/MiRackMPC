@@ -1,0 +1,76 @@
+# miRack for MPC Live III
+
+An unofficial port of [miRack](https://github.com/miRackModular/Rack) (Vitaly Pronkin's optimised
+fork of VCV Rack 0.6 for Raspberry Pi) to the Akai MPC Live III, run through the MPC 3.11
+Launchers enhancement. Not affiliated with Akai, VCV or the miRack developer.
+
+## Install
+
+1. Download the `miRack-MPC-Launcher` artifact from the latest GitHub Actions run and unzip it to the
+   root of the MPC's **SD card** (exFAT). You get `Launchers/miRack/`.
+2. On the MPC: Preferences > Enhancements > **Enable Enhancements** (Launchers is ticked).
+3. **Save your MPC project first**: the launcher closes the MPC software.
+4. Open the mode menu, go to the page after the last page of modes, press **miRack**.
+
+## Using it
+
+| | |
+| --- | --- |
+| Press / turn a knob | Touch and drag with one finger |
+| Scroll the rack | Drag with two fingers |
+| Zoom | Pinch, or the Zoom slider |
+| Right-click (module menus, delete) | Tap **RMB** on the toolbar, then tap the module |
+| Back to the MPC | **Exit to MPC** on the toolbar (or File > Exit to MPC), or **hold STOP for 1 s** |
+| Force-quit a hung miRack | Keep holding STOP for another 5 s |
+
+The MPC's pads, knobs and buttons appear as a MIDI device ("MPC LIVE III") in miRack's MIDI modules.
+Pick the MPC's audio outputs in the Audio module.
+
+## Files
+
+On the SD card, inside `Launchers/miRack/`:
+
+| Folder | What's in it |
+| --- | --- |
+| `user/patches/` | Patches. File > Save As names them `Patch 001.vcv`, `Patch 002.vcv`, ...; File > Open lists them, newest first |
+| `user/presets/` | Module presets (module menu > Save/Load Preset) |
+| `user/autosave.vcv` | The patch is saved here on exit and reloaded next time |
+| `plugins/` | Module packs, one folder each |
+| `launch-log.txt`, `user/mirack-log.txt` | Logs, for troubleshooting |
+
+**Recordings** go to `miRack Recordings/` at the top of the SD card, where the MPC's browser can
+load them. The Recorder module (Aaron-MicroTools) records 16-bit WAV by default; it saves when you
+stop recording, so stop before exiting.
+
+If miRack crashes within 15 seconds of starting, the next start begins with an empty rack and the
+patch that crashed is kept as `user/autosave-crashed.vcv`.
+
+## Settings
+
+At the top of `Launchers/miRack/run.sh`:
+
+| Setting | Default | |
+| --- | --- | --- |
+| `ROTATION` | 270 | Screen orientation (0, 90, 180, 270) |
+| `SCALE` | 1.5 | Size of menus and toolbar |
+| `EXIT_NOTE` | 0x51 | Button to hold for exit (the log lists the notes of buttons you press) |
+| `EXIT_HOLD_MS` | 1000 | How long to hold it |
+
+## How it works
+
+- `src/mpc/glfw_sdl.c` replaces GLFW with SDL2 (KMSDRM video, evdev touch), draws into an offscreen
+  buffer and turns it onto the portrait panel, and turns touch input to match.
+- `src/mpc/osdialog_mpc.c` and `src/mpc/mpc.cpp` replace desktop file dialogs with touch menus and
+  automatic file names.
+- Everything is built with `make MPC=1`; other builds are unchanged.
+- The SD card is mounted noexec, so the launcher copies the program and each `plugin.so` to RAM
+  (`/tmp/mirack`) and links the rest of each plugin folder back to the card.
+- `ci/` and `.github/workflows/build-mpc.yml` build the app, its libraries and the module packs for
+  64-bit ARM on GitHub Actions.
+
+## Licences
+
+miRack and VCV Rack source: BSD-3-Clause (`LICENSE.txt`). Component Library graphics in
+`res/ComponentLibrary`: CC BY-NC 4.0 by Grayscale (non-commercial use only). Bundled libraries:
+see `LICENSE-dist.txt`. Each module pack keeps its own licence file in its folder. The MPC changes
+in this repository are under the same BSD-3-Clause licence.

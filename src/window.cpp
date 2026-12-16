@@ -9,8 +9,11 @@
 #include <thread>
 
 #include "osdialog.h"
+#ifdef MPC
+#include "mpc/mpc.hpp"
+#endif
 
-#if (defined(__arm__) || defined(__aarch64__) || defined(ARCH_WEB))
+#if (defined(__arm__) || defined(__aarch64__) || defined(ARCH_WEB) || defined(MPC))
 #define NANOVG_GLES2_IMPLEMENTATION 1
 #else
 #define NANOVG_GL2_IMPLEMENTATION 1
@@ -70,7 +73,9 @@ void windowSizeCallback(GLFWwindow* window, int windowWidth, int windowHeight) {
 	// Get desired scaling
 	float pixelRatio;
 	glfwGetWindowContentScale(gWindow, &pixelRatio, NULL);
+#ifndef MPC
 	pixelRatio = roundf(pixelRatio);
+#endif
 	if (pixelRatio != gPixelRatio) {
 		EventZoom eZoom;
 		gScene->onZoom(eZoom);
@@ -91,6 +96,22 @@ void mouseButtonCallback(GLFWwindow *window, int button, int action, int mods) {
 	if (button == GLFW_MOUSE_BUTTON_LEFT) {
 		if (glfwGetKey(gWindow, GLFW_KEY_LEFT_CONTROL) == GLFW_PRESS || glfwGetKey(gWindow, GLFW_KEY_RIGHT_CONTROL) == GLFW_PRESS) {
 			button = GLFW_MOUSE_BUTTON_RIGHT;
+		}
+	}
+#endif
+
+#ifdef MPC
+	// "Right click" toolbar toggle: the next touch anywhere outside the toolbar is a right click
+	// (press and its release). Touches on the toolbar stay left clicks, so the toggle can be undone.
+	static bool rmbPressActive = false;
+	if (button == GLFW_MOUSE_BUTTON_LEFT) {
+		if (action == GLFW_PRESS && gForceRMB && !(gToolbar && gToolbar->box.contains(gMousePos))) {
+			button = GLFW_MOUSE_BUTTON_RIGHT;
+			rmbPressActive = true;
+		}
+		else if (action == GLFW_RELEASE && rmbPressActive) {
+			button = GLFW_MOUSE_BUTTON_RIGHT;
+			rmbPressActive = false;
 		}
 	}
 #endif
@@ -134,7 +155,12 @@ void mouseButtonCallback(GLFWwindow *window, int button, int action, int mods) {
 		gTempWidget = NULL;
 
 #ifdef TOUCH
+#ifdef MPC
+		if (button == GLFW_MOUSE_BUTTON_RIGHT)
+			gForceRMB = false;
+#else
 		gForceRMB = false;
+#endif
 #endif		
 	}
 	else if (action == GLFW_RELEASE) {
@@ -399,7 +425,7 @@ void windowInit() {
 	glfwWindowHint(GLFW_DEPTH_BITS, 0);
 	glfwWindowHint(GLFW_ALPHA_BITS, 0);
 
-#if (defined(__arm__) || defined(__aarch64__))
+#if (defined(__arm__) || defined(__aarch64__) || defined(MPC))
 	glfwWindowHint(GLFW_AUTO_ICONIFY, GLFW_FALSE);
 
 	GLFWmonitor *monitor = glfwGetPrimaryMonitor();
@@ -427,7 +453,9 @@ void windowInit() {
     info("GL_VERSION  : %s", glGetString(GL_VERSION) );
     info("GL_RENDERER : %s", glGetString(GL_RENDERER) );
 
-#if (defined(__arm__) || defined(__aarch64__))
+#if defined(MPC)
+	glfwSwapInterval(1);  // KMSDRM: wait for vblank, no tearing
+#elif (defined(__arm__) || defined(__aarch64__))
 	glfwSwapInterval(0);
 #else
 	glfwSwapInterval(1);
@@ -479,7 +507,12 @@ void windowInit() {
 
 	float pixelRatio;
 	glfwGetWindowContentScale(gWindow, &pixelRatio, NULL);
+#ifdef MPC
+	gPixelRatio = pixelRatio;  // fractional scales look fine with NanoVG and fit the 7" screen better
+	mpcWindowInit();
+#else
 	gPixelRatio = roundf(pixelRatio);
+#endif
 }
 
 void windowDestroy() {

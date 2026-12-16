@@ -91,7 +91,11 @@ struct FileChoice : ChoiceButton {
 #ifndef ARCH_WEB
 		menu->addChild(MenuItem::create<SaveAsItem>("Save As", WINDOW_MOD_KEY_NAME "+Shift+S"));
 		menu->addChild(MenuItem::create<RevertItem>("Revert"));
+#ifdef MPC
+		menu->addChild(MenuItem::create<QuitItem>("Exit to MPC"));
+#else
 		menu->addChild(MenuItem::create<QuitItem>("Quit", WINDOW_MOD_KEY_NAME "+Q"));
+#endif
 #else
 		menu->addChild(MenuItem::create<DownloadItem>("Save & Download", WINDOW_MOD_KEY_NAME "+Shift+S"));
 #endif
@@ -257,9 +261,27 @@ Toolbar::Toolbar() {
 	};
 
 	auto rmbButton = new RMBButton();
+#ifdef MPC
+	rmbButton->text = "Right click";
+	rmbButton->box.size.x = 90;
+#else
 	rmbButton->text = "RMB";
 	rmbButton->box.size.x = BND_WIDGET_HEIGHT*2.5;
+#endif
 	layoutRight->addChild(rmbButton);
+#endif
+
+#ifdef MPC
+	// Saves the patch (autosave) and closes miRack; the launcher then restarts the MPC software.
+	struct ExitButton : Button {
+		void onAction(EventAction &e) override {
+			windowClose();
+		}
+	};
+	auto exitButton = new ExitButton();
+	exitButton->text = "Exit to MPC";
+	exitButton->box.size.x = 100;
+	layoutRight->addChild(exitButton);
 #endif
 
 /*

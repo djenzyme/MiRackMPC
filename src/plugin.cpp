@@ -366,6 +366,10 @@ static void extractPackages(std::string path) {
 ////////////////////
 
 std::string pluginPath() {
+#ifdef MPC
+	if (const char *p = getenv("MIRACK_PLUGINS"))
+		return p;
+#endif
 	std::string path =
 #if ARCH_LIN
 		assetGlobal("plugins");

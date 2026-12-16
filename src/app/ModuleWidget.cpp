@@ -5,6 +5,9 @@
 #include "settings.hpp"
 #include "asset.hpp"
 #include "osdialog.h"
+#ifdef MPC
+#include "mpc/mpc.hpp"
+#endif
 
 namespace rack {
 
@@ -274,6 +277,13 @@ void ModuleWidget::savePreset(std::string filename) {
 }
 
 void ModuleWidget::openDialog() {
+#ifdef MPC
+	ModuleWidget *self = this;
+	mpcFileMenu("Load preset", mpcUserDir("presets"), "vcvm", [self](std::string path) {
+		self->loadPreset(path);
+	});
+	return;
+#endif
 	std::string dir = lastDialogPath;
 
 	osdialog_filters *filters = osdialog_filters_parse(PRESET_FILTERS);
@@ -287,7 +297,11 @@ void ModuleWidget::openDialog() {
 }
 
 void ModuleWidget::saveDialog() {
+#ifdef MPC
+	std::string dir = mpcUserDir("presets");
+#else
 	std::string dir = lastDialogPath;
+#endif
 
 	osdialog_filters *filters = osdialog_filters_parse(PRESET_FILTERS);
 	char *path = osdialog_file(OSDIALOG_SAVE, dir.c_str(), "Untitled.vcvm", filters);

@@ -1,24 +1,24 @@
 [submodule "ext/nanovg"]
 	path = dep/nanovg
-url=https://github.com/mi-rack/nanovg
+url = https://github.com/miRackModular/nanovg
 [submodule "ext/nanosvg"]
 	path = dep/nanosvg
 	url = https://github.com/memononen/nanosvg.git
 [submodule "ext/osdialog"]
 	path = dep/osdialog
-url=https://github.com/mi-rack/osdialog.git
+url = https://github.com/miRackModular/osdialog.git
 [submodule "ext/oui-blendish"]
 	path = dep/oui-blendish
-url=https://github.com/mi-rack/oui-blendish
+url = https://github.com/miRackModular/oui-blendish
 [submodule "dep/glfw"]
 	path = dep/glfw
-url=https://github.com/mi-rack/glfw.git
+url = https://github.com/miRackModular/glfw.git
 [submodule "dep/rtaudio"]
 	path = dep/rtaudio
 	url = https://github.com/thestk/rtaudio.git
 [submodule "dep/optimized-routines"]
 	path = dep/optimized-routines
-url=https://github.com/mi-rack/optimized-routines
+url = https://github.com/miRackModular/optimized-routines
 [submodule "dep/math-neon"]
 	path = dep/math-neon
 	url = https://github.com/andrepuschmann/math-neon

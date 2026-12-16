@@ -1,0 +1,79 @@
+#!/bin/sh
+# miRack launcher for the MPC Live III (MPC 3.11+, Launchers enhancement on).
+# Stops the MPC software, runs miRack full screen, and restarts the MPC software when miRack closes
+# (Exit to MPC button, or hold STOP for 1 s; still held 5 s later force-quits a hung miRack).
+#
+# Card layout (this folder = Launchers/miRack/ on the SD card):
+#   app/      miRack program, libraries and resources
+#   plugins/  module packs (one folder each)
+#   user/     settings, autosave, patches/, presets/  (created on first run)
+# Recordings: "miRack Recordings" at the top of the same card (load them in the MPC browser).
+
+# ---- settings -----------------------------------------------------------------------------------
+ROTATION=270        # MPC Live III panel is portrait; 270 shows landscape the right way up
+SCALE=1.5           # size of menus and toolbar (1 = smallest); module zoom is set inside miRack
+EXIT_NOTE=0x51      # STOP button
+EXIT_HOLD_MS=1000
+# -------------------------------------------------------------------------------------------------
+
+D="${AZ0X_SCRIPT_SRCDIR:-$(cd "$(dirname "$0")" && pwd)}"
+# Recordings go to a folder at the top of the card this launcher is on (…/Launchers/miRack -> card),
+# where the MPC's browser finds them easily.
+RECORDINGS="$(dirname "$(dirname "$D")")/miRack Recordings"
+LOG="$D/launch-log.txt"
+T=/tmp/mirack
+: > "$LOG"
+exec >> "$LOG" 2>&1   # append mode: the exit helper writes to the same log
+echo "miRack launch $(date)"
+
+# one instance only
+if ! mkdir /tmp/mirack.lock 2>/dev/null; then
+	echo "already running"; exit 0
+fi
+
+restart_mpc() {
+	rm -rf /tmp/mirack.lock
+	echo "restarting MPC software"
+	systemctl start acvs
+}
+trap restart_mpc EXIT
+
+# The SD card and USB drives are mounted noexec, so programs and plugin binaries run from RAM.
+sync
+systemctl stop acvs
+rm -rf "$T"
+mkdir -p "$T/bin" "$T/lib" "$T/plugins" "$D/user"
+cp "$D/app/bin/"* "$T/bin/" && cp -a "$D/app/lib/." "$T/lib/" || { echo "copy failed"; exit 1; }
+chmod 755 "$T/bin/"*
+
+# Plugins: copy each plugin.so to RAM, link everything else (res/, samples) back to the card.
+n=0
+for p in "$D"/plugins/*/; do
+	[ -f "$p/plugin.so" ] || continue
+	s=$(basename "$p")
+	mkdir -p "$T/plugins/$s"
+	for f in "$p"*; do
+		b=$(basename "$f")
+		if [ "$b" = plugin.so ]; then cp "$f" "$T/plugins/$s/"; else ln -s "$f" "$T/plugins/$s/$b"; fi
+	done
+	n=$((n+1))
+done
+echo "$n plugin(s) staged"
+
+export LD_LIBRARY_PATH="$T/lib"
+export HOME="$D/user"
+export MIRACK_GLOBAL="$D/app"
+export MIRACK_USER="$D/user"
+export MIRACK_PLUGINS="$T/plugins"
+export MIRACK_RECORDINGS="$RECORDINGS"
+export MIRACK_ROTATION="$ROTATION"
+export MIRACK_SCALE="$SCALE"
+export SDL_VIDEODRIVER=kmsdrm
+
+"$T/bin/Rack" > "$D/user/mirack-log.txt" 2>&1 &
+PID=$!
+echo "miRack pid $PID"
+"$T/bin/mpc-exit-button" "$PID" "$EXIT_NOTE" "$EXIT_HOLD_MS" "$LOG" &
+wait "$PID"
+echo "miRack exited with status $?"
+sync

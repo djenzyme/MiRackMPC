@@ -1,3 +1,10 @@
+# miRack for MPC Live III
+
+This fork adds an MPC Live III port of miRack: see **[mpc/README-MPC.md](mpc/README-MPC.md)**.
+The original miRack README follows.
+
+---
+
 Try a **[web version](http://assets.mifki.com/mirack/Rack.html)** - requires a modern browser (Chrome for MIDI input).
 
 # miRack

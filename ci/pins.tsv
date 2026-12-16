@@ -1,0 +1,72 @@
+# slug	git URL	commit (Rack 0.6-era; "auto" = newest commit without plugin.json)	note
+#PulsumQuadratum-SDR	https://github.com/bongozone/vcvrack-rtlsdr	-	skipped: needs an RTL-SDR radio dongle and librtlsdr; marked skip by miRack
+#CastleRocktronics	-	-	skipped: repository no longer exists
+#luckyxxl	-	-	skipped: repository no longer exists
+#TheXOR	-	-	skipped: repository no longer exists
+#Ohmer	-	-	skipped: repository no longer exists
+AS	https://github.com/miRackModular/AS	2d20c57f6b537d09a556ef9f21f9d32c6c25f1c7	
+Aaron-MicroTools	https://github.com/a2aaron/VCVMicroTools.git	50a06463d9e23cf05ed0af4e54c26a77fff44bdd	
+Alikins	https://github.com/alikins/Alikins-rack-plugins	9b3180509bf65353dfebf225803bb8f60b8747b0	
+AmalgamatedHarmonics	https://github.com/jhoar/AmalgamatedHarmonics	d094bec0ed55e3c311154f62a18478bb42f51aec	
+ArableInstruments	https://github.com/adbrant/ArableInstruments	9bf4d9f36b1484090c8f664b2f07bf96e73c83a3	
+AudibleInstruments	https://github.com/VCVRack/AudibleInstruments	76756d7994c37f64346062bbf6a779f5c4d4b80e	
+#Autodafe	https://github.com/miRackModular/Autodafe	fd6464269a7a0e36296734cba5ae460220e32a9f	skipped: needs its bundled STK and Gamma libraries rebuilt for ARM (repo ships x86 builds); marked incomplete by miRack
+#Autodafe-DrumKit	https://github.com/miRackModular/Autodafe-Drums	a52e092845ac6122c81742ffb0b94e40b22760f5	skipped: same as Autodafe
+BOKONTEPByteBeatMachine	https://github.com/bokontep/BokontepByteBeatMachine	30d6b28d4ad5215e935da1862c554e57f19e3c96	
+BaconMusic	https://github.com/baconpaul/BaconPlugs	1f6af824735a35c41b53ad612f53ca754947832e	
+Befaco	https://github.com/VCVRack/Befaco	0febbea1c21c7fac66b427be09829f0e37a70a3a	
+Bidoo	https://github.com/miRackModular/Bidoo	a2fb9d6aef048c0a4f2c1b96896ac3137b7907b9	
+Bogaudio	https://github.com/bogaudio/BogaudioModules	5d616816739d520930714d37e8c16a0aee9d2e74	
+CharredDesert	https://github.com/JerrySievert/CharredDesert	4040802cff12666fb67819ffb4872c15ed03b63d	
+DHE-Modules	https://github.com/dhemery/DHE-Modules	755f7a4501264a8a71574af37bc85dc9d5dad243	
+DrumKit	https://github.com/JerrySievert/DrumKit	9b9c42bbf9b95cf5d7c7b763acaf39065a662e1c	
+ESeries	https://github.com/VCVRack/ESeries	d96a06d2ac6a99040f46523368a662d09597bfba	
+ErraticInstruments	https://github.com/bafonso/Erratic	43e00803d8a028d726c3544d26348d08da8a1640	
+FrozenWasteland	https://github.com/miRackModular/FrozenWasteland	8d72ca43fa717c5e7b412a64d8b880a78d1f9bd7	
+Fundamental	https://github.com/VCVRack/Fundamental	ad9f89fb70a98bf1b1747c9f26393b69710699bc	
+Gratrix	https://github.com/gratrix/vcv-gratrix	aba7b6768cf4f39c826763c40160aa3bdf1846d3	
+HetrickCV	https://github.com/mhetrick/hetrickcv	cea31f8fc568a98b14092dc78ad8635d2bda81c7	
+IO-Simple	https://github.com/IohannRabeson/VCVRack-Simple	2d33e97d2e344d2926548a0b9f11f1c15ee4ca3c	
+JE	https://github.com/phdsg/VCVRack-plugin-JE	a09103ff76e9bb04c00ef7d77e96976e203497e6	
+JW-Modules	https://github.com/miRackModular/JW-Modules	303c4d5563dfdb4f45008fcfb0ae9eeaaac7912f	
+KarateSnoopy	https://github.com/KarateSnoopy/vcv-karatesnoopy	13c1af9356995a66a17f85bf3a66b043d61ef640	
+Koralfx-Modules	https://github.com/koralfx/Koralfx-Modules	4775be2c6b5d454cdb80de6dcaca8902d3473622	
+LOGinstruments	https://github.com/leopard86/LOGinstruments	7b763f7287ec29fba9f9ce242e511efc172d0b59	
+LindenbergResearch	https://github.com/lindenbergresearch/LRTRack	1b6ad3124082bfea5b4c5fc29feba8e4d7521334	
+ML_modules	https://github.com/martin-lueders/ML_modules	5a261e6508b88eb328d74bdb62daf607b9664011	
+MSM	https://github.com/miRackModular/MSM	63ed44f2ea9bad09b1945850fd57d0eb3cab6f6b	
+MrLumps	https://github.com/djpeterso23662/MrLumps	90f4af7e9aef6955e57531f80994ed69caffe188	
+NauModular	https://github.com/naus3a/NauModular	bf36af1356390b08bc5fa599efe327a9e2c91efc	
+Nohmad	https://github.com/joelrobichaud/Nohmad	c66643914c7f6ffa235cf961277b1799bd5e0cb5	
+NonLinearInstruments	https://github.com/NonLinearInstruments/NLNRI_VCVRackPlugins	551e5f84b49849f2b472214992ee8a406791ee24	
+PG-Instruments	https://github.com/imekon/PG-Instruments	09dd62212006194f398d583cf03c87715689add6	
+PvC	https://github.com/phdsg/PvC	37749dd7f15e6c29d0a7a408116275b24cfc6a9d	
+Qwelk	https://github.com/raincheque/qwelk	f62ec1e88e6630540b9fbdcbc018653c4a7bc5a5	
+RJModules	https://github.com/Miserlou/RJModules	334ec3a6e032aeb117b3a6a16e038640f662e59e	
+RODENTMODULES	https://github.com/RODENTCAT/RODENTMODULES	465f7c9c774b779583b7411de10b7aa54083e4da	
+SerialRacker	https://github.com/apbianco/SerialRacker	d9ee185945267e124664828a1cffe5dc56da96de	
+Southpole	https://github.com/gbrandt1/southpole-vcvrack	197918ac1b4ce857f7ca1927b8827f8d90d08e50	
+#Southpole-parasites	https://github.com/gbrandt1/southpole-vcvrack	197918ac1b4ce857f7ca1927b8827f8d90d08e50	skipped: alternative build of Southpole with the same plugin name (overwrites it); marked skip by miRack
+SubmarineFree	https://github.com/david-c14/SubmarineFree	c7e78414ae627364ee4e85981b4aa157d0615aeb	
+SubmarinePrototype	https://github.com/david-c14/submarine-prototype-vcv	74fd688aa0ff8798d92825fe4617f5a0c0ecfba0	
+SynthKit	https://github.com/JerrySievert/SynthKit	53590e11c238f47fe73f214360ff6325571a2f1f	
+Valley	https://github.com/ValleyAudio/ValleyRackFree	3075a199796b18a300b96bb87b271b225d00d304	
+alto777_LFSR	https://github.com/alto777/LFSR	2ff840f2c21ee963f6f12fb9e071b1efb81f0859	
+#av500	https://github.com/av500/vcvrackplugins_av500	39904c590c1d1f574f9cb4e93d98e331610914f6	skipped: Rack 0.5 code; marked broken by miRack
+cf	https://github.com/cfoulc/cf	e48113f8f3f736cb76b8f1f33078d754ca37d019	
+com-soundchasing-stochasm	https://github.com/teletypist/stochasm	e9a6569a1460263c78f774cb9cfb352152263b54	
+dBiz	https://github.com/dBiz/dBiz	320ddbdf634c262ab8bc5315c8a3255ff3c38aa8	
+#dekstop	https://github.com/dekstop/vcvrackplugins_dekstop	f4526cbb65a64cbecfb64df16915804161395724	skipped: Rack 0.5 code; marked broken by miRack
+mental	https://github.com/Strum/Strums_Mental_VCV_Modules	8160f0076653dd084c90b90d58857cda6bdd80ec	
+moDllz	https://github.com/dllmusic/VCV_moDllz	d646313b4d1eef323a9e294856f017252b6161fc	
+modular80	https://github.com/cschol/modular80	29ad56d4189d99060a6f7ef1256f5d43a7779854	
+mscHack	https://github.com/miRackModular/VCV-Rack-Plugins	e5138d7cc7142b7bfda0140d38d834b8141aa4a3	
+mtsch-plugins	https://github.com/mtsch/mtsch-vcvrack-plugins	ac839638f164add2071a1a4fad1e166b02bd615d	
+s-ol	https://github.com/s-ol/vcvmods	39c442bd759e228819de4a788375a0ac926c089a	
+squinkylabs-plug1	https://github.com/miRackModular/SquinkyVCV	8995248f59c4b855d3e76f5636082cba70891b86	
+tnorris-BostonBrightonModules	https://github.com/tnorris/BBI.git	084a35690852e3452969752c32748411f72bd7f6	
+trowaSoft	https://github.com/j4s0n-c/trowaSoft-VCV	6aeeea8beca57d0254ea296e0be372e184c3659b	
+#ImpromptuModular	https://github.com/miRackModular/ImpromptuModular	a00647e05745180e69070dbb7170bf18fb120fe9	skipped: 0.6 history deleted upstream; miRack fork is the later iOS port and does not compile against Pi miRack
+SonusModular	https://gitlab.com/sonusdept/sonusmodular	auto	
+unless_modules	https://gitlab.com/unlessgames/unless_modules	auto	
+

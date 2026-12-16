@@ -1,0 +1,106 @@
+name: Build miRack for MPC Live III
+
+# Builds miRack (with the MPC changes in this repo) and the module packs in ci/pins.tsv for 64-bit
+# ARM, and packages them as one launcher. Artifact: miRack-MPC-Launcher. Unzip it to the root of
+# the MPC's SD card: it contains Launchers/miRack/.
+
+on:
+  workflow_dispatch:
+    inputs:
+      plugins:
+        description: "Module packs to build: 'all', 'none', or slugs separated by spaces"
+        required: false
+        default: "all"
+  push:
+    branches: [master, main]
+
+jobs:
+  app:
+    runs-on: ubuntu-24.04-arm
+    # Debian bookworm: glibc 2.36 / GLIBCXX 3.4.30, older than the MPC's (2.39 / 3.4.32).
+    container: debian:bookworm
+    timeout-minutes: 90
+    steps:
+      - name: Install build tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends build-essential git ca-certificates curl cmake \
+            autoconf automake libtool pkg-config perl python3 file binutils \
+            libasound2-dev libdrm-dev libgbm-dev libegl-dev libgles-dev libudev-dev zlib1g-dev libssl-dev
+          git config --global --add safe.directory '*'
+      - uses: actions/checkout@v4
+      - name: Build miRack
+        run: bash ci/build-app.sh "$RUNNER_TEMP/app"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app
+          path: ${{ runner.temp }}/app
+
+  plugins:
+    if: github.event.inputs.plugins != 'none'
+    runs-on: ubuntu-24.04-arm
+    container: debian:bookworm
+    timeout-minutes: 300
+    steps:
+      - name: Install build tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends build-essential git ca-certificates curl wget cmake \
+            autoconf automake libtool pkg-config jq zip unzip perl python3 binutils libgles-dev libegl-dev
+          git config --global --add safe.directory '*'
+      - uses: actions/checkout@v4
+      - name: Prepare plugin SDK from this repo
+        run: sh ci/prepare-plugin-sdk.sh "$RUNNER_TEMP/rack" "$GITHUB_WORKSPACE"
+      - name: Select module packs
+        env:
+          ONLY: ${{ github.event.inputs.plugins }}
+        run: |
+          if [ -n "$ONLY" ] && [ "$ONLY" != all ]; then
+            { grep '^#' ci/pins.tsv; for s in $ONLY; do awk -F'\t' -v s="$s" '$1==s' ci/pins.tsv; done; } > "$RUNNER_TEMP/pins.tsv"
+          else
+            cp ci/pins.tsv "$RUNNER_TEMP/pins.tsv"
+          fi
+          mkdir -p "$RUNNER_TEMP/patches" && cp -r ci/patches/. "$RUNNER_TEMP/patches/"
+      - name: Build module packs
+        run: bash ci/build-plugins.sh "$RUNNER_TEMP/rack" "$RUNNER_TEMP/pins.tsv" "$RUNNER_TEMP/out"
+      - name: Check binaries are 64-bit ARM
+        run: |
+          bad=0
+          for so in "$RUNNER_TEMP"/out/plugins/*/plugin.so; do
+            readelf -h "$so" | grep -q AArch64 || { echo "not 64-bit ARM: $so"; bad=1; }
+          done
+          exit $bad
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: plugins
+          path: |
+            ${{ runner.temp }}/out/plugins
+            ${{ runner.temp }}/out/logs
+            ${{ runner.temp }}/out/build-report.txt
+
+  package:
+    needs: [app, plugins]
+    if: always() && needs.app.result == 'success'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: app
+          path: pkg
+      - uses: actions/download-artifact@v4
+        if: needs.plugins.result == 'success'
+        with:
+          name: plugins
+          path: plugins-out
+      - name: Merge
+        run: |
+          if [ -d plugins-out/plugins ]; then
+            cp -r plugins-out/plugins/. pkg/Launchers/miRack/plugins/
+            cp plugins-out/build-report.txt pkg/Launchers/miRack/plugin-build-report.txt
+          fi
+          ls pkg/Launchers/miRack pkg/Launchers/miRack/plugins | head -80
+      - uses: actions/upload-artifact@v4
+        with:
+          name: miRack-MPC-Launcher
+          path: pkg

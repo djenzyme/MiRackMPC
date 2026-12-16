@@ -7,6 +7,9 @@
 #include <map>
 #include <algorithm>
 #include "osdialog.h"
+#ifdef MPC
+#include "mpc/mpc.hpp"
+#endif
 
 #include "nanovg_gl.h"
 #include "nanovg_gl_utils.h"
@@ -93,6 +96,13 @@ void RackWidget::reset() {
 }
 
 void RackWidget::openDialog() {
+#ifdef MPC
+	mpcFileMenu("Open patch", mpcUserDir("patches"), "vcv", [](std::string path) {
+		gRackWidget->loadPatch(path);
+		gRackWidget->currentPatchPath = path;
+	});
+	return;
+#endif
 	std::string dir = currentPatchPath.empty() ? lastDialogPath : stringDirectory(currentPatchPath);
 	osdialog_filters *filters = osdialog_filters_parse(PATCH_FILTERS);
 	char *path = osdialog_file(OSDIALOG_OPEN, dir.c_str(), NULL, filters);
@@ -116,7 +126,11 @@ void RackWidget::saveDialog() {
 }
 
 void RackWidget::saveAsDialog() {
+#ifdef MPC
+	std::string dir = mpcUserDir("patches");
+#else
 	std::string dir = currentPatchPath.empty() ? lastDialogPath : stringDirectory(currentPatchPath);
+#endif
 	std::string filename = currentPatchPath.empty() ? "Untitled.vcv" : stringFilename(currentPatchPath);
 	osdialog_filters *filters = osdialog_filters_parse(PATCH_FILTERS);
 	char *path = osdialog_file(OSDIALOG_SAVE, dir.c_str(), filename.c_str(), filters);

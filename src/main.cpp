@@ -37,7 +37,16 @@ extern "C" void main2() {
 	skipAutosaveOnLaunch = true;
 	settingsSave(assetHidden("settings.json"));
 	skipAutosaveOnLaunch = false;
+#ifdef MPC
+	if (oldSkipAutosaveOnLaunch) {
+		// No dialog on the MPC: keep the patch that crashed as "autosave-crashed.vcv" and start clean.
+		rename(assetHidden("autosave.vcv").c_str(), assetHidden("autosave-crashed.vcv").c_str());
+		warn("Last run crashed soon after starting; its patch was kept as autosave-crashed.vcv");
+	}
+	if (oldSkipAutosaveOnLaunch) {
+#else
 	if (oldSkipAutosaveOnLaunch && osdialog_message(OSDIALOG_INFO, OSDIALOG_YES_NO, "Rack has recovered from a crash, possibly caused by a faulty module in your patch. Would you like to clear your patch and start over?")) {
+#endif
 		gRackWidget->loadPatch(assetGlobal("template.vcv"));
 		gRackWidget->currentPatchPath = "";
 	}
@@ -83,6 +92,16 @@ int main(int argc, char* argv[]) {
 	    }
 #endif
 
+#ifdef MPC
+		// Modules that write files without asking where (e.g. recorders writing "recording1.wav")
+		// write into the working folder: make that the recordings folder on the SD card, so the
+		// MPC's browser can load them.
+		if (const char *rec = getenv("MIRACK_RECORDINGS")) {
+			systemCreateDirectory(rec);
+			if (chdir(rec) != 0)
+				warn("Could not use recordings folder %s", rec);
+		}
+#endif
 		char *cwd = getcwd(NULL, 0);
 		info("Current working directory: %s", cwd);
 		free(cwd);

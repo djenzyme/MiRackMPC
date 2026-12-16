@@ -33,6 +33,22 @@ ifneq (,$(findstring arm,$(CPU)))
 endif
 
 ifeq ($(ARCH), lin)
+ifdef MPC
+	# MPC Live III build (make MPC=1): no X, GTK or GLFW. SDL2 (KMSDRM) via src/mpc/glfw_sdl.c,
+	# touch-friendly dialogs, folders from the launcher's environment.
+	FLAGS += -DMPC -DTOUCH $(shell pkg-config --cflags sdl2)
+	SOURCES += src/mpc/glfw_sdl.c src/mpc/osdialog_mpc.c
+	# Plugins link against symbols in the Rack binary (-rdynamic), so whole static libraries
+	# they rely on are linked in, not just the parts Rack itself uses.
+	LDFLAGS += -rdynamic -Ldep/lib \
+		-Wl,--whole-archive -ljansson -lspeexdsp -Wl,--no-whole-archive \
+		-Wl,-Bstatic -lzip -lrtmidi -lrtaudio -lcurl -lssl -lcrypto -lz -Wl,-Bdynamic \
+		$(shell pkg-config --libs sdl2) -lGLESv2 -lasound -lpthread -ldl
+ifneq (,$(findstring arm,$(CPU)))
+	LDFLAGS += -Wl,--whole-archive dep/lib/libmathlib_static.a -Wl,--no-whole-archive
+endif
+	TARGET := Rack
+else
 	SOURCES += dep/osdialog/osdialog_gtk2.c
 	CFLAGS += $(shell pkg-config --cflags gtk+-2.0)
 	LDFLAGS += -rdynamic \
@@ -47,7 +63,8 @@ else
 endif
 
 	TARGET := Rack
-endif
+endif # MPC
+endif # lin
 
 ifeq ($(ARCH), mac)
 	SOURCES += dep/osdialog/osdialog_mac.m

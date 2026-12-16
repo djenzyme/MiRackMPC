@@ -27,6 +27,19 @@ static std::string hiddenDir;
 
 
 void assetInit() {
+#ifdef MPC
+	// MPC: the launcher says where things are. MIRACK_GLOBAL = app resources (res/, template.vcv),
+	// MIRACK_USER = the user's folder on the SD card (settings, autosave, patches, presets).
+	{
+		const char *g = getenv("MIRACK_GLOBAL");
+		const char *u = getenv("MIRACK_USER");
+		globalDir = g ? g : ".";
+		localDir = u ? u : ".";
+		hiddenDir = localDir;
+		systemCreateDirectory(localDir);
+		return;
+	}
+#endif
 	// Global
 #if ARCH_MAC && RELEASE
 	CFBundleRef bundle = CFBundleGetMainBundle();

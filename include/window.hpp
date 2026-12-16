@@ -6,7 +6,7 @@
 	#define GL_GLEXT_PROTOTYPES 1
 	#define GLFW_INCLUDE_GLEXT
 #endif
-#if (defined(__arm__) || defined(__aarch64__))
+#if (defined(__arm__) || defined(__aarch64__) || defined(MPC))
     #define GLFW_INCLUDE_ES2
 #endif
 #include <GLFW/glfw3.h>

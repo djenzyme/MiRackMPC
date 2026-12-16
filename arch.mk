@@ -8,9 +8,10 @@ else
 		# Linux
 		ARCH = lin
 		CPU = $(shell uname -m)
+	include $(RACK_DIR)/arch-mpc.mk
 
 	ifneq (,$(findstring arm,$(CPU)))
-		BOARD = $(shell cat /sys/firmware/devicetree/base/model)
+		BOARD = $(shell cat /sys/firmware/devicetree/base/model 2>/dev/null)
 
 	ifneq (,$(findstring Raspberry Pi 3,$(BOARD)))
 		ARM_CPU_FLAGS += -march=armv8-a+crc -mtune=cortex-a53 -mfpu=neon -mfloat-abi=hard
