@@ -4,6 +4,12 @@ Launchers enhancement, with 56 module packs.
 > Unofficial. Not made or endorsed by Akai, VCV or the miRack developer. miRack stops the MPC software
 > while it runs and restarts it when you exit. Tested on one MPC Live III; use at your own risk.
 
+## v1.1
+
+- No log files by default, to spare the SD card. Set `LOGS=1` at the top of `Launchers/miRack/run.sh`
+  to turn them back on for troubleshooting. Old `launch-log.txt` and `user/mirack-log.txt` files can be
+  deleted.
+
 ## Install
 
 1. Unzip and copy the `Launchers` folder to the top level of the MPC's **SD card** (merge with an existing

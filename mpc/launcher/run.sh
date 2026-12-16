@@ -15,15 +15,21 @@ ROTATION=270        # MPC Live III panel is portrait; 270 shows landscape the ri
 SCALE=1.5           # size of menus and toolbar (1 = smallest); module zoom is set inside miRack
 EXIT_NOTE=0x51      # STOP button
 EXIT_HOLD_MS=1000
+LOGS=0              # 1 = write launch-log.txt and user/mirack-log.txt (troubleshooting); 0 = no logs,
+                    # to spare the SD card
 # -------------------------------------------------------------------------------------------------
 
 D="${AZ0X_SCRIPT_SRCDIR:-$(cd "$(dirname "$0")" && pwd)}"
 # Recordings go to a folder at the top of the card this launcher is on (…/Launchers/miRack -> card),
 # where the MPC's browser finds them easily.
 RECORDINGS="$(dirname "$(dirname "$D")")/miRack Recordings"
-LOG="$D/launch-log.txt"
 T=/tmp/mirack
-: > "$LOG"
+if [ "$LOGS" = 1 ]; then
+	LOG="$D/launch-log.txt"; APPLOG="$D/user/mirack-log.txt"
+	: > "$LOG"
+else
+	LOG=/dev/null; APPLOG=/dev/null
+fi
 exec >> "$LOG" 2>&1   # append mode: the exit helper writes to the same log
 echo "miRack launch $(date)"
 
@@ -71,7 +77,7 @@ export MIRACK_ROTATION="$ROTATION"
 export MIRACK_SCALE="$SCALE"
 export SDL_VIDEODRIVER=kmsdrm
 
-"$T/bin/Rack" > "$D/user/mirack-log.txt" 2>&1 &
+"$T/bin/Rack" > "$APPLOG" 2>&1 &
 PID=$!
 echo "miRack pid $PID"
 "$T/bin/mpc-exit-button" "$PID" "$EXIT_NOTE" "$EXIT_HOLD_MS" "$LOG" /dev/input/event2 &

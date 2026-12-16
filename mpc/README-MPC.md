@@ -38,7 +38,7 @@ On the SD card, inside `Launchers/miRack/`:
 | `user/presets/` | Module presets (module menu > Save/Load Preset) |
 | `user/autosave.vcv` | The patch is saved here on exit and reloaded next time |
 | `plugins/` | Module packs, one folder each |
-| `launch-log.txt`, `user/mirack-log.txt` | Logs, for troubleshooting |
+| `launch-log.txt`, `user/mirack-log.txt` | Logs, for troubleshooting: only written with `LOGS=1` in `run.sh` (off by default to spare the SD card) |
 
 **Recordings** go to `miRack Recordings/` at the top of the SD card, where the MPC's browser can
 load them. The Recorder module (Aaron-MicroTools) records 16-bit WAV by default; it saves when you
@@ -56,6 +56,7 @@ At the top of `Launchers/miRack/run.sh`:
 | `ROTATION` | 270 | Screen orientation (0, 90, 180, 270) |
 | `SCALE` | 1.5 | Size of menus and toolbar |
 | `EXIT_NOTE` | 0x51 | Button to hold for exit (the log lists the notes of buttons you press) |
+| `LOGS` | 0 | 1 = write the logs above (for troubleshooting); 0 = no logs, sparing the SD card |
 | `EXIT_HOLD_MS` | 1000 | How long to hold it |
 
 ## How it works
