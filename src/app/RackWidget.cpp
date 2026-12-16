@@ -531,7 +531,9 @@ void RackWidget::step() {
 	// We assume that the size is reset by a parent before calling step(). Otherwise it will grow unbounded.
 	box.size = box.size.max(moduleSize);
 
-	// Autosave every minute or so
+	// Autosave every minute or so. Not on the MPC: the patch and settings are saved on exit, and
+	// regular writes would wear the SD card.
+#ifndef MPC
 	if (gGuiFrame % (30 * 60) == 0) {
 		savePatch(assetHidden("autosave.vcv"));
 		settingsSave(assetHidden("settings.json"));
@@ -541,6 +543,16 @@ void RackWidget::step() {
 		);
 #endif	
 	}
+#else
+	// Once, ~15 s after start: clear the "crashed while starting" flag set in main.cpp, so a later
+	// crash still reopens the patch saved at the last exit
+	static double startTime = glfwGetTime();
+	static bool launchFlagCleared = false;
+	if (!launchFlagCleared && glfwGetTime() - startTime > 15.0) {
+		launchFlagCleared = true;
+		settingsSave(assetHidden("settings.json"));
+	}
+#endif
 
 	Widget::step();
 }

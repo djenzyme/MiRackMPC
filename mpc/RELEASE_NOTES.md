@@ -4,6 +4,12 @@ Launchers enhancement, with 56 module packs.
 > Unofficial. Not made or endorsed by Akai, VCV or the miRack developer. miRack stops the MPC software
 > while it runs and restarts it when you exit. Tested on one MPC Live III; use at your own risk.
 
+## v1.2
+
+- No more automatic saving every minute, to spare the SD card. The patch is still saved on exit
+  (Exit to MPC, or holding STOP) and reopened next time; use Save As for patches you want to keep.
+  A forced quit (holding STOP 5 s longer) loses changes since the last save.
+
 ## v1.1
 
 - No log files by default, to spare the SD card. Set `LOGS=1` at the top of `Launchers/miRack/run.sh`

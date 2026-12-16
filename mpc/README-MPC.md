@@ -36,7 +36,7 @@ On the SD card, inside `Launchers/miRack/`:
 | --- | --- |
 | `user/patches/` | Patches. File > Save As names them `Patch 001.vcv`, `Patch 002.vcv`, ...; File > Open lists them, newest first |
 | `user/presets/` | Module presets (module menu > Save/Load Preset) |
-| `user/autosave.vcv` | The patch is saved here on exit and reloaded next time |
+| `user/autosave.vcv` | The patch is saved here on exit and reloaded next time (no saving while you play, to spare the SD card: use Save As for anything you want to keep) |
 | `plugins/` | Module packs, one folder each |
 | `launch-log.txt`, `user/mirack-log.txt` | Logs, for troubleshooting: only written with `LOGS=1` in `run.sh` (off by default to spare the SD card) |
 
