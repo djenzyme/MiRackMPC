@@ -246,9 +246,12 @@ Toolbar::Toolbar() {
 	// Fit the 7" screen at UI scale 1.5 (about 850 units wide) with the meter and Exit button.
 	fileChoice->box.size.x = 70;
 	optionsChoice->box.size.x = 70;
-	wireOpacitySlider->box.size.x = 90;
-	wireTensionSlider->box.size.x = 90;
-	zoomSlider->box.size.x = 110;
+	// Short labels so "label: value" fits inside each slider instead of spilling onto the rack.
+	wireOpacitySlider->label = "CBL OP";
+	wireTensionSlider->label = "CBL TN";
+	wireOpacitySlider->box.size.x = 100;
+	wireTensionSlider->box.size.x = 100;
+	zoomSlider->box.size.x = 105;
 	addModuleButton->box.size.x = 95;
 #endif
 
