@@ -17,11 +17,11 @@ fix_sources() {
     # libsamplerate's old home (mega-nerd.com) is gone; the same 0.1.9 release tarball is on GitHub.
     grep -rlZ --include=Makefile --include='*.mk' 'mega-nerd.com/SRC/libsamplerate' . 2>/dev/null |
         xargs -0 -r sed -i 's#http://www.mega-nerd.com/SRC/libsamplerate-0.1.9.tar.gz#https://github.com/libsndfile/libsamplerate/releases/download/0.1.9/libsamplerate-0.1.9.tar.gz#'
-    # x86 SSE intrinsics -> Rack's SSE2NEON shim on ARM.
+    # x86 SIMD intrinsics -> sse2neon on ARM (installed into the SDK by prepare-plugin-sdk.sh).
     if [ "$(uname -m)" = aarch64 ]; then
         grep -rlZE --include='*.cpp' --include='*.hpp' --include='*.h' --include='*.cc' \
             '#include *<([a-z]?mmintrin|x86intrin)\.h>' . 2>/dev/null |
-            xargs -0 -r sed -i -E 's@#include *<([a-z]?mmintrin|x86intrin)\.h>@#include "util/SSE2NEON.h"@'
+            xargs -0 -r sed -i -E 's@#include *<([a-z]?mmintrin|x86intrin)\.h>@#include "sse2neon_mpc.h"@'
     fi
 }
 

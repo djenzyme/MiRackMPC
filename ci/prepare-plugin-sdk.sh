@@ -5,6 +5,7 @@
 #   With a source repo (normally ".", this repository), that tree is used; otherwise upstream
 #   miRackModular/Rack at RACK_COMMIT.
 set -eu
+CI_DIR=$(cd "$(dirname "$0")" && pwd)
 DEST=${1:-rack}
 SRC_REPO=${2:-}
 RACK_COMMIT=c4774022f2e2769ba685b1f46af1bd605a0d7c26   # miRackModular/Rack master, 13 Jun 2019
@@ -47,6 +48,11 @@ cp "$T/rtmidi/RtMidi.h" dep/include/rtmidi/
 cp dep/glfw/include/GLFW/*.h dep/include/GLFW/
 cp "$T/pffft/pffft.h" "$T/pffft/pffft.c" dep/pffft/
 cp dep/optimized-routines/math/include/arm_math.h dep/include/
+# x86 SIMD -> NEON for plugins: maintained sse2neon (MIT) plus a few extra MMX helpers.
+git clone -q https://github.com/DLTcollab/sse2neon "$T/sse2neon"
+git -C "$T/sse2neon" checkout -q 2272251cc3ad9cba8b8c47c4065811cfb396b802
+cp "$T/sse2neon/sse2neon.h" dep/include/
+cp "$CI_DIR/sse2neon_mpc.h" dep/include/
 cp -r "$T/curl/include/curl" dep/include/
 rm -rf "$T"
 

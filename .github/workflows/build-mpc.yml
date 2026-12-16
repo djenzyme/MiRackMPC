@@ -95,11 +95,17 @@ jobs:
           path: plugins-out
       - name: Merge
         run: |
-          if [ -d plugins-out/plugins ]; then
-            cp -r plugins-out/plugins/. pkg/Launchers/miRack/plugins/
-            cp plugins-out/build-report.txt pkg/Launchers/miRack/plugin-build-report.txt
+          dest=pkg/Launchers/miRack/plugins
+          mkdir -p "$dest"
+          if [ -d plugins-out ]; then
+            find plugins-out -maxdepth 4 | head -20
+            # every folder holding a plugin.so is one module pack
+            find plugins-out -name plugin.so -printf '%h\n' | while read -r d; do cp -r "$d" "$dest/"; done
+            r=$(find plugins-out -name build-report.txt | head -1)
+            [ -n "$r" ] && cp "$r" pkg/Launchers/miRack/plugin-build-report.txt
           fi
-          ls pkg/Launchers/miRack pkg/Launchers/miRack/plugins | head -80
+          echo "module packs in launcher: $(ls "$dest" | wc -l)"
+          ls "$dest"
       - uses: actions/upload-artifact@v4
         with:
           name: miRack-MPC-Launcher

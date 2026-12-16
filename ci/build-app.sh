@@ -136,5 +136,13 @@ for f in "$L/app/bin/"* "$L/app/lib/"*; do
 		esac
 	done
 done
+step "symbols plugins need from miRack"
+missing=0
+for s in ARM__powf json_object_key_to_iter json_loadf speex_resampler_set_input_stride curl_easy_perform \
+	_ZN4rack11LightWidget4drawEP10NVGcontext; do
+	if [ -n "${LOCAL_TEST:-}" ] && [ "$s" = ARM__powf ]; then continue; fi
+	nm -D --defined-only Rack | grep -qw "$s" && echo "   ok $s" || { echo "   MISSING $s"; missing=1; }
+done
+[ $missing = 0 ] || { echo "miRack does not export symbols plugins need" >&2; exit 1; }
 rm -rf "$SRC"
 echo "Launcher folder: $L"

@@ -30,6 +30,10 @@ ifeq ($(ARCH), web)
 	CONFIGURE := emconfigure ./configure --prefix="$(DEP_PATH)"
 else
 	CONFIGURE := ./configure --prefix="$(DEP_PATH)"
+	# Older bundled config.guess scripts (e.g. libsamplerate 0.1.9) don't recognise 64-bit ARM.
+	ifneq (,$(findstring aarch64,$(shell $(CC) -dumpmachine)))
+		CONFIGURE += --build=aarch64-unknown-linux-gnu
+	endif
 endif
 ifeq ($(ARCH), win)
 	CMAKE := cmake -G 'MSYS Makefiles' -DCMAKE_INSTALL_PREFIX="$(DEP_PATH)"
