@@ -1,6 +1,19 @@
-# miRack for MPC Live III
+# miRack for the Akai MPC Live III
 
-This fork adds an MPC Live III port of miRack: see **[mpc/README-MPC.md](mpc/README-MPC.md)**.
+This fork runs miRack (an optimised fork of VCV Rack 0.6) full screen on the **Akai MPC Live III**,
+started from the MPC's Launchers menu (MPC 3.11 or later, Enhancements on): 56 module packs, sound on
+the main outs at 44.1 kHz, the MPC appearing as a MIDI device, a Recorder module that writes WAV
+files to the SD card, and touch control (tap, drag, two-finger scroll, pinch zoom, a Right click
+button on the toolbar).
+
+- **Download:** [latest release](https://github.com/djenzyme/MiRackMPC/releases/latest). Copy
+  `Launchers/miRack/` from the zip to the top of the MPC's SD card (exFAT, not a USB stick).
+- **Quit:** Exit to MPC on the toolbar, hold STOP for 1 second, or hold three fingers for 2 seconds.
+- **How to use it, settings and files:** [mpc/README-MPC.md](mpc/README-MPC.md)
+- **Also for the MPC:** [Cardinal for MPC Live III](https://github.com/djenzyme/CardinalMPC), based
+  on VCV Rack 2 with about 1400 modules; heavier on the CPU than miRack.
+
+This is an unofficial port, not made or supported by Akai/inMusic or the miRack developers.
 The original miRack README follows.
 
 ---
