@@ -76,7 +76,9 @@ void mpcFileMenu(const std::string &title, const std::string &dir, const std::st
 		return a.mtime != b.mtime ? a.mtime > b.mtime : a.name < b.name;
 	});
 
+	// A window like the save box, not a small menu under the finger
 	Menu *menu = gScene->createMenu();
+	menu->box.size.x = 420;
 	menu->addChild(construct<MenuLabel>(&MenuLabel::text, title));
 	if (files.empty()) {
 		menu->addChild(construct<MenuLabel>(&MenuLabel::text, "(nothing saved yet)"));
@@ -88,9 +90,12 @@ void mpcFileMenu(const std::string &title, const std::string &dir, const std::st
 		item->onPick = onPick;
 		menu->addChild(item);
 	}
-	gScene->adjustMenuPosition(menu);
-	// keep the list on the screen (a longer one scrolls with two fingers)
-	menu->box.pos.y = std::max(0.f, std::min(menu->box.pos.y, gScene->box.size.y - menu->box.size.y));
+	MenuItem *cancel = new MenuItem();   // does nothing: a menu closes after a tap
+	cancel->text = "Cancel";
+	menu->addChild(cancel);
+	// Centred. A list longer than the screen scrolls with two fingers.
+	menu->box.pos.x = std::round((gScene->box.size.x - menu->box.size.x) / 2);
+	menu->box.pos.y = std::max(0.f, std::min(60.f, gScene->box.size.y - menu->box.size.y));
 }
 
 namespace {
