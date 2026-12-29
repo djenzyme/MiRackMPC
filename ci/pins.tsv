@@ -74,4 +74,4 @@ CountModula	https://github.com/countmodula/VCVRackPlugins	4fe7bfc937f018182ecf30
 QuantalAudio	https://github.com/sumpygump/quantal-audio	44351bb399a57f544aa3a062a274581e8ba6101f	
 WhatTheRack	https://github.com/korfuri/WhatTheRack	657febdf795ccc661cf4c2a9dfe282756641ac19	
 Computerscare	https://github.com/freddyz/computerscare-vcv-modules	3058f73557490f08427b9d37cc56788f6105453e	
-Holonic	https://github.com/hdavid/VCVRack-Holon.ist	e81cede2aa4dea4a8a4cfba637ff6165e2474726	
+#Holonic	https://github.com/hdavid/VCVRack-Holon.ist	e81cede2aa4dea4a8a4cfba637ff6165e2474726	skipped: left out by choice; builds if src/OSCServer.cpp and src/MdnsServer.cpp include <cstdio>

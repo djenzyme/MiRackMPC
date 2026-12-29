@@ -21,6 +21,16 @@ static ModelTag sTagFilter = NO_TAG;
 
 
 
+/** Alphabetical order ignoring case, so "computerscare" sorts next to "Count Modula" and not after "Z" */
+struct CaseInsensitiveLess {
+	bool operator()(const std::string &a, const std::string &b) const {
+		std::string la = stringLowercase(a);
+		std::string lb = stringLowercase(b);
+		// Names differing only in case stay separate entries
+		return (la != lb) ? la < lb : a < b;
+	}
+};
+
 bool isMatch(std::string s, std::string search) {
 	s = stringLowercase(s);
 	search = stringLowercase(search);
@@ -335,7 +345,7 @@ struct ModuleBrowser : OpaqueWidget {
 	SearchModuleField *searchField;
 	ScrollWidget *moduleScroll;
 	BrowserList *moduleList;
-	std::set<std::string> availableAuthors;
+	std::set<std::string, CaseInsensitiveLess> availableAuthors;
 	std::set<ModelTag> availableTags;
 
 	ModuleBrowser() {

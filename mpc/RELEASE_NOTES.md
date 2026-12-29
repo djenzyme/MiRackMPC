@@ -1,8 +1,15 @@
 **miRack** (an optimised fork of VCV Rack 0.6) running on the **Akai MPC Live III** through the MPC 3.11
-Launchers enhancement, with 56 module packs.
+Launchers enhancement, with 61 module packs.
 
 > Unofficial. Not made or endorsed by Akai, VCV or the miRack developer. miRack stops the MPC software
 > while it runs and restarts it when you exit. Tested on one MPC Live III; use at your own risk.
+
+## v1.3
+
+- Five more module packs, 50 modules: Count Modula (30), Quantal Audio (9), Computerscare (5), 21kHz (3)
+  and WhatTheRack (3).
+- The author list in the module browser is now alphabetical whatever the capitals; names starting with a
+  small letter used to come after Z.
 
 ## v1.2
 
