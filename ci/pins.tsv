@@ -69,4 +69,9 @@ trowaSoft	https://github.com/j4s0n-c/trowaSoft-VCV	6aeeea8beca57d0254ea296e0be37
 #ImpromptuModular	https://github.com/miRackModular/ImpromptuModular	a00647e05745180e69070dbb7170bf18fb120fe9	skipped: 0.6 history deleted upstream; miRack fork is the later iOS port and does not compile against Pi miRack
 SonusModular	https://gitlab.com/sonusdept/sonusmodular	auto	
 unless_modules	https://gitlab.com/unlessgames/unless_modules	auto	
-
+21kHz	https://github.com/21kHz/21kHz-rack-plugins	482fe31b5a568be6729477383283eaddc3fd67dc	
+CountModula	https://github.com/countmodula/VCVRackPlugins	4fe7bfc937f018182ecf30c1eb140b94022dad84	
+QuantalAudio	https://github.com/sumpygump/quantal-audio	44351bb399a57f544aa3a062a274581e8ba6101f	
+WhatTheRack	https://github.com/korfuri/WhatTheRack	657febdf795ccc661cf4c2a9dfe282756641ac19	
+Computerscare	https://github.com/freddyz/computerscare-vcv-modules	3058f73557490f08427b9d37cc56788f6105453e	
+Holonic	https://github.com/hdavid/VCVRack-Holon.ist	e81cede2aa4dea4a8a4cfba637ff6165e2474726	
