@@ -98,8 +98,10 @@ void RackWidget::reset() {
 void RackWidget::openDialog() {
 #ifdef MPC
 	mpcFileMenu("Open patch", mpcUserDir("patches"), "vcv", [](std::string path) {
-		gRackWidget->loadPatch(path);
-		gRackWidget->currentPatchPath = path;
+		if (gRackWidget->loadPatch(path))
+			gRackWidget->currentPatchPath = path;
+		else
+			mpcToast("Could not open " + stringFilename(path));
 	});
 	return;
 #endif
@@ -118,7 +120,13 @@ void RackWidget::openDialog() {
 
 void RackWidget::saveDialog() {
 	if (!currentPatchPath.empty()) {
+#ifdef MPC
+		std::string name = stringFilename(currentPatchPath);
+		name = name.substr(0, name.rfind('.'));
+		mpcToast(savePatch(currentPatchPath) ? "Saved " + name : "Could not save " + name);
+#else
 		savePatch(currentPatchPath);
+#endif
 	}
 	else {
 		saveAsDialog();
@@ -127,10 +135,17 @@ void RackWidget::saveDialog() {
 
 void RackWidget::saveAsDialog() {
 #ifdef MPC
-	std::string dir = mpcUserDir("patches");
-#else
-	std::string dir = currentPatchPath.empty() ? lastDialogPath : stringDirectory(currentPatchPath);
+	std::string stem = currentPatchPath.empty() ? "" : stringFilename(currentPatchPath);
+	stem = stem.substr(0, stem.rfind('.'));
+	mpcSaveDialog("Save patch as", mpcUserDir("patches"), stem, "vcv", [](std::string path) {
+		if (!gRackWidget->savePatch(path))
+			return false;
+		gRackWidget->currentPatchPath = path;
+		return true;
+	});
+	return;
 #endif
+	std::string dir = currentPatchPath.empty() ? lastDialogPath : stringDirectory(currentPatchPath);
 	std::string filename = currentPatchPath.empty() ? "Untitled.vcv" : stringFilename(currentPatchPath);
 	osdialog_filters *filters = osdialog_filters_parse(PATCH_FILTERS);
 	char *path = osdialog_file(OSDIALOG_SAVE, dir.c_str(), filename.c_str(), filters);
@@ -150,19 +165,23 @@ void RackWidget::saveAsDialog() {
 	osdialog_filters_free(filters);
 }
 
-void RackWidget::savePatch(std::string path) {
+bool RackWidget::savePatch(std::string path) {
 	info("Saving patch %s", path.c_str());
 	json_t *rootJ = toJson();
 	if (!rootJ)
-		return;
+		return false;
 
+	bool ok = false;
 	FILE *file = fopen(path.c_str(), "w");
 	if (file) {
-		json_dumpf(rootJ, file, JSON_INDENT(2) | JSON_REAL_PRECISION(9));
-		fclose(file);
+		ok = json_dumpf(rootJ, file, JSON_INDENT(2) | JSON_REAL_PRECISION(9)) == 0;
+		ok = (fclose(file) == 0) && ok;
 	}
+	if (!ok)
+		warn("Could not write %s", path.c_str());
 
 	json_decref(rootJ);
+	return ok;
 }
 
 bool RackWidget::loadPatch(std::string path) {

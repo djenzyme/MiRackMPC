@@ -64,10 +64,11 @@ std::string stringFilename(std::string path) {
 }
 
 std::string stringExtension(std::string path) {
-	const char *ext = strrchr(stringFilename(path).c_str(), '.');
-	if (!ext)
+	std::string filename = stringFilename(path);
+	size_t dot = filename.rfind('.');
+	if (dot == std::string::npos)
 		return "";
-	return ext + 1;
+	return filename.substr(dot + 1);
 }
 
 

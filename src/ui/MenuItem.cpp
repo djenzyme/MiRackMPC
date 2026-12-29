@@ -74,10 +74,12 @@ void MenuItem::onDragDrop(EventDragDrop &e) {
 	EventAction eAction;
 	// Consume event by default, but allow action to un-consume it to prevent the menu from being removed.
 	eAction.consumed = true;
+	Widget *overlay = gScene->overlay;
 	onAction(eAction);
 	if (eAction.consumed) {
-		// deletes `this`
-		gScene->setOverlay(NULL);
+		// deletes `this`. If the action opened something else (a file list, a save box), that has already replaced this menu: leave it open.
+		if (gScene->overlay == overlay)
+			gScene->setOverlay(NULL);
 		// e.target = NULL;
 	}
 }
@@ -91,13 +93,16 @@ void ChoiceMenuItem::onDragDrop(EventDragDrop &e) {
 	if (parentMenu->activeEntry != this)
 		return;
 
+	Widget *choice = this->choice;
 	EventAction eAction;
 	// Consume event by default, but allow action to un-consume it to prevent the menu from being removed.
 	eAction.consumed = true;
+	Widget *overlay = gScene->overlay;
 	onAction(eAction);
 	if (eAction.consumed) {
-		// deletes `this`
-		gScene->setOverlay(NULL);
+		// deletes `this`. If the action opened something else (a file list, a save box), that has already replaced this menu: leave it open.
+		if (gScene->overlay == overlay)
+			gScene->setOverlay(NULL);
 		// e.target = NULL;
 
 		if (choice) {

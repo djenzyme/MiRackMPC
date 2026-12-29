@@ -75,7 +75,7 @@ struct ModuleWidget : OpaqueWidget {
 	virtual void fromJson(json_t *rootJ);
 	void copyClipboard();
 	void pasteClipboard();
-	void savePreset(std::string filename);
+	bool savePreset(std::string filename);
 	void loadPreset(std::string filename);
 	void openDialog();
 	void saveDialog();
@@ -175,7 +175,8 @@ struct RackWidget : OpaqueWidget {
 	void revert();
 	/** Disconnects all wires */
 	void disconnect();
-	void savePatch(std::string filename);
+	/** Returns false if the file could not be written */
+	bool savePatch(std::string filename);
 	bool loadPatch(std::string filename);
 	json_t *toJson();
 	void fromJson(json_t *rootJ);

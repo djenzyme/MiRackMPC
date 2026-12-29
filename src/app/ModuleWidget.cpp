@@ -261,19 +261,23 @@ void ModuleWidget::loadPreset(std::string filename) {
 	fclose(file);
 }
 
-void ModuleWidget::savePreset(std::string filename) {
+bool ModuleWidget::savePreset(std::string filename) {
 	info("Saving preset %s", filename.c_str());
 	json_t *moduleJ = toJson();
 	if (!moduleJ)
-		return;
+		return false;
 
+	bool ok = false;
 	FILE *file = fopen(filename.c_str(), "w");
 	if (file) {
-		json_dumpf(moduleJ, file, JSON_INDENT(2) | JSON_REAL_PRECISION(9));
-		fclose(file);
+		ok = json_dumpf(moduleJ, file, JSON_INDENT(2) | JSON_REAL_PRECISION(9)) == 0;
+		ok = (fclose(file) == 0) && ok;
 	}
+	if (!ok)
+		warn("Could not write %s", filename.c_str());
 
 	json_decref(moduleJ);
+	return ok;
 }
 
 void ModuleWidget::openDialog() {
@@ -298,10 +302,13 @@ void ModuleWidget::openDialog() {
 
 void ModuleWidget::saveDialog() {
 #ifdef MPC
-	std::string dir = mpcUserDir("presets");
-#else
-	std::string dir = lastDialogPath;
+	ModuleWidget *self = this;
+	mpcSaveDialog("Save preset as", mpcUserDir("presets"), "", "vcvm", [self](std::string path) {
+		return self->savePreset(path);
+	});
+	return;
 #endif
+	std::string dir = lastDialogPath;
 
 	osdialog_filters *filters = osdialog_filters_parse(PRESET_FILTERS);
 	char *path = osdialog_file(OSDIALOG_SAVE, dir.c_str(), "Untitled.vcvm", filters);
