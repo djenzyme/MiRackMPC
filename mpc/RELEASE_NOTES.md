@@ -4,6 +4,17 @@ Launchers enhancement, with 61 module packs.
 > Unofficial. Not made or endorsed by Akai, VCV or the miRack developer. miRack stops the MPC software
 > while it runs and restarts it when you exit. Tested on one MPC Live III; use at your own risk.
 
+## v1.4
+
+- **File > Open** and a module's **Load preset** now work by touch. The list used to close the moment it opened.
+- **Save As** and **Save preset** show a window with the next free name filled in: tap Save, or type your own
+  name on a USB keyboard. It asks before replacing a file.
+- A message on the screen when something was saved, or could not be.
+- Patches and presets with longer names could be missing from the lists; fixed.
+- miRack runs on the MPC's four fast cores only (`FAST_CORES=1` in `run.sh`; 0 = all eight, as before).
+- **Updating:** merge the new `miRack` folder with the old one, don't replace it: your patches are in
+  `Launchers/miRack/user/`. `run.sh` is replaced, so set any settings of yours again.
+
 ## v1.3
 
 - Five more module packs, 50 modules: Count Modula (30), Quantal Audio (9), Computerscare (5), 21kHz (3)
@@ -39,7 +50,7 @@ Launchers enhancement, with 61 module packs.
 - **DSP** on the toolbar shows how much of the audio time the modules use (red above 85%).
 - Back to the MPC: **Exit to MPC** on the toolbar, **hold STOP for 1 s**, or **hold three fingers on the
   screen for 2 s**. Keep holding 5 s longer to force-quit.
-- Patches: File > Save As names them `Patch 001`, `Patch 002`, ... in `Launchers/miRack/user/patches/`;
+- Patches: File > Save As suggests `Patch 001`, `Patch 002`, ... and saves in `Launchers/miRack/user/patches/`;
   File > Open lists them, newest first. The patch is also saved on exit and reloaded next time.
 - Recordings (Recorder module, Aaron-MicroTools) are saved as 16-bit WAV in `miRack Recordings` at the
   top of the SD card, ready to load in the MPC's browser. The file is written when you stop recording.
