@@ -15,6 +15,7 @@ ROTATION=270        # MPC Live III panel is portrait; 270 shows landscape the ri
 SCALE=1.5           # size of menus and toolbar (1 = smallest); module zoom is set inside miRack
 EXIT_NOTE=0x51      # STOP button
 EXIT_HOLD_MS=1000
+FAST_CORES=1        # 1 = run only on the MPC Live III's four fast cores (4-7); 0 = on all eight
 LOGS=0              # 1 = write launch-log.txt and user/mirack-log.txt (troubleshooting); 0 = no logs,
                     # to spare the SD card
 # -------------------------------------------------------------------------------------------------
@@ -77,7 +78,13 @@ export MIRACK_ROTATION="$ROTATION"
 export MIRACK_SCALE="$SCALE"
 export SDL_VIDEODRIVER=kmsdrm
 
-"$T/bin/Rack" > "$APPLOG" 2>&1 &
+PIN=
+if [ "$FAST_CORES" = 1 ] && [ "$(cat /sys/devices/system/cpu/cpu4/cpu_capacity 2>/dev/null)" = 1024 ] \
+	&& taskset -c 4-7 true 2>/dev/null; then
+	PIN="taskset -c 4-7"
+fi
+echo "cores: ${PIN:-all}"
+$PIN "$T/bin/Rack" > "$APPLOG" 2>&1 &
 PID=$!
 echo "miRack pid $PID"
 "$T/bin/mpc-exit-button" "$PID" "$EXIT_NOTE" "$EXIT_HOLD_MS" "$LOG" /dev/input/event2 &

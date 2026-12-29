@@ -56,6 +56,7 @@ At the top of `Launchers/miRack/run.sh`:
 | `ROTATION` | 270 | Screen orientation (0, 90, 180, 270) |
 | `SCALE` | 1.5 | Size of menus and toolbar |
 | `EXIT_NOTE` | 0x51 | Button to hold for exit (the log lists the notes of buttons you press) |
+| `FAST_CORES` | 1 | 1 = run only on the four fast cores of the Live III; 0 = all eight |
 | `LOGS` | 0 | 1 = write the logs above (for troubleshooting); 0 = no logs, sparing the SD card |
 | `EXIT_HOLD_MS` | 1000 | How long to hold it |
 
