@@ -299,9 +299,13 @@ Toolbar::Toolbar() {
 			color = pct > 85 ? nvgRGB(0xff, 0x50, 0x40) : bndGetTheme()->regularTheme.textColor;
 			Label::step();
 		}
+		// Always on one line: Label breaks text that is wider than its box, so from 10% on the number was drawn below the toolbar
+		void draw(NVGcontext *vg) override {
+			bndIconLabelValue(vg, 0.0, 0.0, box.size.x + 100, box.size.y, -1, color, BND_LEFT, fontSize, text.c_str(), NULL);
+		}
 	};
 	auto dspMeter = new DspMeter();
-	dspMeter->box.size.x = 70;
+	dspMeter->box.size.x = 82;   // room for "DSP 100%"
 	layoutRight->addChild(dspMeter);
 
 	auto exitButton = new ExitButton();
