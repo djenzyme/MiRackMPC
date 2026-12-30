@@ -19,6 +19,10 @@ LIBZIP_URL=https://github.com/nih-at/libzip/releases/download/v1.10.1/libzip-1.1
 CURL_URL=https://github.com/curl/curl/releases/download/curl-8_11_1/curl-8.11.1.tar.gz
 RTMIDI_TAG=v3.0.0     # the RtMidi API version Rack 0.6 was written for
 
+# 32-bit build for first-generation MPCs: tools and environment come from ci/cross-arm32.sh
+CONFIGURE_HOST=; NAME=miRack; LAUNCHER_JSON=mpc/launcher/launcher.json
+[ -n "${MPC_ARM32:-}" ] && { CONFIGURE_HOST="--build=x86_64-linux-gnu --host=arm-linux-gnueabihf"; NAME="miRack 32-bit"; LAUNCHER_JSON=mpc/launcher/launcher-32bit.json; }
+
 fetch() { curl -sSfL "$1" | tar xz -C "$SRC"; }
 step() { echo; echo "=== $*"; }
 
@@ -55,7 +59,7 @@ cmake --build "$SRC/jansson-build" -j "$JOBS" > /dev/null && cmake --install "$S
 
 step "speexdsp"
 ( cd dep/speexdsp && ./autogen.sh > /dev/null 2>&1 &&
-  ./configure --prefix="$DEP" --disable-shared --enable-static --with-pic --disable-examples > /dev/null &&
+  ./configure $CONFIGURE_HOST --prefix="$DEP" --disable-shared --enable-static --with-pic --disable-examples > /dev/null &&
   make -j "$JOBS" > /dev/null && make install > /dev/null )
 
 step "RtAudio / RtMidi (ALSA)"
@@ -80,7 +84,7 @@ cmake --build "$SRC/libzip-build" -j "$JOBS" > /dev/null && cmake --install "$SR
 
 step "curl (static, OpenSSL, HTTP(S) only)"
 fetch "$CURL_URL"
-( cd "$SRC"/curl-8.11.1 && ./configure --prefix="$DEP" --disable-shared --enable-static --with-pic \
+( cd "$SRC"/curl-8.11.1 && ./configure $CONFIGURE_HOST --prefix="$DEP" --disable-shared --enable-static --with-pic \
 	--with-openssl --without-libpsl --without-brotli --without-zstd --without-nghttp2 --without-libidn2 \
 	--without-librtmp --without-libssh2 --without-zlib --disable-ldap --disable-ldaps --disable-rtsp \
 	--disable-dict --disable-telnet --disable-tftp --disable-pop3 --disable-imap --disable-smtp \
@@ -114,9 +118,9 @@ if [ -z "${LOCAL_TEST:-}" ]; then
 fi
 
 step "package"
-L="$OUT/Launchers/miRack"
+L="$OUT/Launchers/$NAME"
 rm -rf "$L"; mkdir -p "$L/app/bin" "$L/app/lib" "$L/plugins"
-cp mpc/launcher/launcher.json mpc/launcher/button.png mpc/launcher/run.sh "$L/"
+cp mpc/launcher/button.png mpc/launcher/run.sh "$L/"; cp "$LAUNCHER_JSON" "$L/launcher.json"
 strip -o "$L/app/bin/Rack" Rack
 [ -f "$SRC/mpc-exit-button" ] && cp "$SRC/mpc-exit-button" "$L/app/bin/"
 cp -L "${SDL_PREFIX:-$DEP}"/lib/libSDL2-2.0.so.0 "$L/app/lib/"

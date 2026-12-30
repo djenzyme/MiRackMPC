@@ -34,6 +34,9 @@ else
 	ifneq (,$(findstring aarch64,$(shell $(CC) -dumpmachine)))
 		CONFIGURE += --build=aarch64-unknown-linux-gnu
 	endif
+	ifdef MPC_ARM32
+		CONFIGURE += --build=x86_64-linux-gnu --host=arm-linux-gnueabihf
+	endif
 endif
 ifeq ($(ARCH), win)
 	CMAKE := cmake -G 'MSYS Makefiles' -DCMAKE_INSTALL_PREFIX="$(DEP_PATH)"

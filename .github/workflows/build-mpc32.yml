@@ -1,0 +1,92 @@
+name: Test build for first-generation MPCs (32-bit)
+
+# A test: miRack and its module packs for 32-bit ARM (MPC One, One+, Live, Live II, X, Key 61, Key 37 and Force).
+# Artifact: miRack-32bit-test, with Launchers/miRack 32-bit/, which can stand next to the ordinary miRack. Never publishes a release.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["test/gen1*"]
+
+jobs:
+  app:
+    runs-on: ubuntu-24.04
+    container: public.ecr.aws/docker/library/debian:bookworm
+    timeout-minutes: 60
+    steps:
+      - name: Install build tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates curl cmake make autoconf automake libtool pkg-config perl python3 file
+          git config --global --add safe.directory '*'
+      - uses: actions/checkout@v4
+      - name: Set up for 32-bit ARM
+        run: |
+          bash ci/cross-arm32.sh libasound2-dev:armhf libdrm-dev:armhf libgbm-dev:armhf libegl-dev:armhf libgles-dev:armhf \
+            libudev-dev:armhf zlib1g-dev:armhf libssl-dev:armhf
+      - name: Build miRack
+        run: bash ci/build-app.sh "$RUNNER_TEMP/app"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app32
+          path: ${{ runner.temp }}/app
+
+  plugins:
+    runs-on: ubuntu-24.04
+    container: public.ecr.aws/docker/library/debian:bookworm
+    timeout-minutes: 120
+    steps:
+      - name: Install build tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates curl wget cmake make autoconf automake libtool \
+            pkg-config jq zip unzip perl python3 xxd qemu-user-static
+          git config --global --add safe.directory '*'
+      - uses: actions/checkout@v4
+      - name: Set up for 32-bit ARM
+        run: bash ci/cross-arm32.sh libgles-dev:armhf libegl-dev:armhf libjansson-dev:armhf
+      - name: Prepare plugin SDK from this repo
+        run: sh ci/prepare-plugin-sdk.sh "$RUNNER_TEMP/rack" "$GITHUB_WORKSPACE"
+      - name: Build module packs
+        run: bash ci/build-plugins.sh "$RUNNER_TEMP/rack" ci/pins.tsv "$RUNNER_TEMP/out"
+      - name: Check binaries are 32-bit ARM
+        run: |
+          bad=0
+          for so in "$RUNNER_TEMP"/out/plugins/*/plugin.so; do
+            readelf -h "$so" | grep -q 'Machine: *ARM$' && readelf -A "$so" | grep -q 'VFP registers' || { echo "not 32-bit hard-float ARM: $so"; bad=1; }
+          done
+          exit $bad
+      - name: Run every module in an emulator
+        run: bash ci/test-packs/run-arm32.sh "$RUNNER_TEMP/rack" "$RUNNER_TEMP/out/plugins" "$RUNNER_TEMP/out/emulator-report.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: plugins32
+          path: ${{ runner.temp }}/out
+
+  package:
+    needs: [app, plugins]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: src
+      - uses: actions/download-artifact@v4
+        with:
+          name: app32
+          path: pkg
+      - uses: actions/download-artifact@v4
+        with:
+          name: plugins32
+          path: out
+      - name: Merge and check that every module pack can load
+        run: |
+          L="pkg/Launchers/miRack 32-bit"
+          cp -r out/plugins/. "$L/plugins/"
+          sed -i 's/^LOGS=0 /LOGS=1 /' "$L/run.sh"; grep '^LOGS=1' "$L/run.sh"
+          { cat out/build-report.txt; bash src/ci/check-plugin-symbols.sh "$L/app/bin/Rack" "$L/plugins"; cat out/emulator-report.txt; } | tee "$L/plugin-build-report.txt"
+          du -sh "$L"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: miRack-32bit-test
+          path: pkg

@@ -10,14 +10,15 @@
  * gear never trigger it. The first 60 notes seen are written to the log file (if given), so a
  * different button can be picked.
  *
- * Second way out that needs no MIDI: hold three or more fingers on the touch screen (default
- * /dev/input/event2, read alongside the app) for 2 s -> SIGTERM; still held 5 s later -> SIGKILL.
+ * Second way out that needs no MIDI: hold three or more fingers on the touch screen (default: the first
+ * multitouch device, event2 on the Live III and event1 on the MPC One; read alongside the app) for 2 s -> SIGTERM; still held 5 s later -> SIGKILL.
  *
  * Exits by itself when <pid> is gone. Build: cc -O2 -o mpc-exit-button mpc-exit-button.c -lasound
  */
 #include <alsa/asoundlib.h>
 #include <fcntl.h>
 #include <linux/input.h>
+#include <sys/ioctl.h>
 #include <unistd.h>
 #include <errno.h>
 #include <poll.h>
@@ -35,6 +36,21 @@ static long long nowMs(void) {
 
 static int alive(pid_t pid) {
 	return kill(pid, 0) == 0 || errno == EPERM;
+}
+
+/* the first input device that reports finger positions */
+static const char *findTouch(void) {
+	static char path[32];
+	for (int i = 0; i < 16; i++) {
+		unsigned char bits[(ABS_MAX + 8) / 8] = {0};
+		snprintf(path, sizeof(path), "/dev/input/event%d", i);
+		int fd = open(path, O_RDONLY | O_NONBLOCK);
+		if (fd < 0) continue;
+		int ok = ioctl(fd, EVIOCGBIT(EV_ABS, sizeof(bits)), bits) >= 0 && (bits[ABS_MT_TRACKING_ID / 8] >> (ABS_MT_TRACKING_ID % 8) & 1);
+		close(fd);
+		if (ok) return path;
+	}
+	return "/dev/input/event2";
 }
 
 static int connectMpcPorts(snd_seq_t *seq, int myPort, FILE *log) {
@@ -74,7 +90,7 @@ int main(int argc, char **argv) {
 	int note = argc > 2 ? (int)strtol(argv[2], NULL, 0) : 0x51;
 	int holdMs = argc > 3 ? atoi(argv[3]) : 1000;
 	FILE *log = argc > 4 ? fopen(argv[4], "a") : NULL;
-	const char *touchDev = argc > 5 ? argv[5] : "/dev/input/event2";
+	const char *touchDev = argc > 5 ? argv[5] : findTouch();
 	if (log) setvbuf(log, NULL, _IOLBF, 0);
 
 	snd_seq_t *seq;
