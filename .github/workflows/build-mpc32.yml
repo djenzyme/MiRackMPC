@@ -11,7 +11,7 @@ on:
 jobs:
   app:
     runs-on: ubuntu-24.04
-    container: public.ecr.aws/docker/library/debian:bookworm
+    container: mirror.gcr.io/library/debian:bookworm
     timeout-minutes: 60
     steps:
       - name: Install build tools
@@ -33,7 +33,7 @@ jobs:
 
   plugins:
     runs-on: ubuntu-24.04
-    container: public.ecr.aws/docker/library/debian:bookworm
+    container: mirror.gcr.io/library/debian:bookworm
     timeout-minutes: 120
     steps:
       - name: Install build tools
@@ -44,7 +44,7 @@ jobs:
           git config --global --add safe.directory '*'
       - uses: actions/checkout@v4
       - name: Set up for 32-bit ARM
-        run: bash ci/cross-arm32.sh libgles-dev:armhf libegl-dev:armhf libjansson-dev:armhf
+        run: bash ci/cross-arm32.sh libgles-dev:armhf libegl-dev:armhf libjansson-dev:armhf libstdc++6:armhf
       - name: Prepare plugin SDK from this repo
         run: sh ci/prepare-plugin-sdk.sh "$RUNNER_TEMP/rack" "$GITHUB_WORKSPACE"
       - name: Build module packs

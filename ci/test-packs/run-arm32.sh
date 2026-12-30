@@ -4,7 +4,7 @@
 # usage: run-arm32.sh <SDK from ci/prepare-plugin-sdk.sh> <folder with the packs> <report>      (after ci/cross-arm32.sh)
 set -euo pipefail
 here=$(dirname "$(realpath "$0")"); S=$(realpath "$1"); P=$(realpath "$2"); R=$(realpath -m "$3")
-L=/usr/arm-linux-gnueabihf/lib; J=$(ls /usr/lib/arm-linux-gnueabihf/libjansson.so.4)
+L=/usr/lib/arm-linux-gnueabihf; J=$(ls /usr/lib/arm-linux-gnueabihf/libjansson.so.4)
 W=$(mktemp -d); mkdir "$W/o"
 I="-I$S/include"; for d in include nanovg/src nanosvg/src oui-blendish osdialog pffft tinythread/source speexdsp/include math-neon/src; do I="$I -I$S/dep/$d"; done
 F="-O2 -w -fPIC -mcpu=cortex-a17 -mfpu=neon-vfpv4 -mfloat-abi=hard -DARCH_LIN -DVERSION=0.6 -DSTEPS=4410 -ffast-math -fno-finite-math-only $I"
@@ -25,8 +25,9 @@ gcc -c "$W/stubs.s" -o "$W/stubs.o"
 printf '#include <math.h>\nfloat ARM__powf(float a, float b) { return powf(a, b); }\n' > "$W/powf.c"; gcc $F -c "$W/powf.c" -o "$W/powf.o"
 g++ -rdynamic -o "$W/host" "$W"/o/*.o "$W/stubs.o" "$W/powf.o" -Wl,--no-as-needed "$J" -ldl -lpthread
 cd "$S"
-export W P J
-ls "$P" | xargs -P"$(nproc)" -I{} sh -c 'VERBOSE=1 timeout -k 5 600 qemu-arm-static -L /usr/arm-linux-gnueabihf -E LD_LIBRARY_PATH=$(dirname $J) "$W/host" "$P/{}" > "$W/{}.txt" 2>&1; s=$?; [ $s = 0 ] || echo "FAILED {}: status $s" >> "$W/{}.txt"'
+# the loader and libraries are the ones of the armhf packages, all from one glibc (not the cross compiler's own copy)
+export W P
+ls "$P" | xargs -P"$(nproc)" -I{} sh -c 'VERBOSE=1 timeout -k 5 600 qemu-arm-static "$W/host" "$P/{}" > "$W/{}.txt" 2>&1; s=$?; [ $s = 0 ] || echo "FAILED {}: status $s" >> "$W/{}.txt"'
 cat "$W"/*.txt | grep -v 'missing svg' > "$R" || true
 grep -E 'FAILED|BAD|CRASH|HANGS| at |bad$' "$R" || true
 echo; echo "$(grep -c 'modules ran' "$R") pack(s) ran, $(grep -c '^FAILED' "$R" || true) failed"

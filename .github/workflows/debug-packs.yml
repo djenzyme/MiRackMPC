@@ -6,7 +6,7 @@ jobs:
   run:
     strategy: { fail-fast: false, matrix: { arch: [pc, arm32] } }
     runs-on: ubuntu-24.04
-    container: public.ecr.aws/docker/library/debian:bookworm
+    container: mirror.gcr.io/library/debian:bookworm
     timeout-minutes: 60
     steps:
       - run: |
@@ -15,7 +15,7 @@ jobs:
           git config --global --add safe.directory '*'
       - uses: actions/checkout@v4
       - if: matrix.arch == 'arm32'
-        run: bash ci/cross-arm32.sh libgles-dev:armhf libegl-dev:armhf libjansson-dev:armhf
+        run: bash ci/cross-arm32.sh libgles-dev:armhf libegl-dev:armhf libjansson-dev:armhf libstdc++6:armhf
       - if: matrix.arch == 'pc'
         run: apt-get install -y --no-install-recommends build-essential libgles-dev libegl-dev libgl-dev libglew-dev libjansson-dev
       - run: |
