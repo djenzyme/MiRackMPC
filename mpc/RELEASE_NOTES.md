@@ -1,8 +1,21 @@
-**miRack** (an optimised fork of VCV Rack 0.6) running on the **Akai MPC Live III** through the MPC 3.11
+**miRack** (an optimised fork of VCV Rack 0.6) running on **standalone Akai MPCs** through the MPC 3.11
 Launchers enhancement, with 61 module packs.
 
 > Unofficial. Not made or endorsed by Akai, VCV or the miRack developer. miRack stops the MPC software
-> while it runs and restarts it when you exit. Tested on one MPC Live III; use at your own risk.
+> while it runs and restarts it when you exit. Tested on an MPC Live III and a first-generation MPC One; use at your own risk.
+
+## v1.5
+
+- **First-generation MPCs:** miRack now also runs on 32-bit MPCs (One, One+, Live, Live II, X, X SE, Key 61, Key 37). Tested on the MPC
+  One. The same download works on both generations, with the same patches. Expect smaller patches than on a Live III.
+- Lights and lit buttons could show the colour of another light (such as Elements' play button). Fixed.
+- The DSP percentage stays next to its label from 10% on.
+- Fixed crashes: Presetovnik (Koralfx) with a preset CV outside 1-10 V, and Bene (dBiz) with its pad inputs outside 1-4 V.
+  Arpeggiator Mk II (Amalgamated Harmonics) no longer mixes itself up with Arp31 and Arp32.
+- **Left out** because they crash or freeze: Indra's Net (Qwelk), PolyGnome (Bacon Music) and IO-Clock (IO-Simple). A patch that uses one
+  opens without it: don't save over such a patch if you want to keep it.
+- **Updating:** merge the new `miRack` folder with the old one, don't replace it: your patches are in
+  `Launchers/miRack/user/`. `run.sh` is replaced, so set any settings of yours again.
 
 ## v1.4
 

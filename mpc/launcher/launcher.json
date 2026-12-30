@@ -1,4 +1,5 @@
 {
     "name": "miRack",
+    "file32": "run.sh",
     "file64": "run.sh"
 }

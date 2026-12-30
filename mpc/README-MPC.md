@@ -1,8 +1,18 @@
-# miRack for MPC Live III
+# miRack for MPC
 
 An unofficial port of [miRack](https://github.com/miRackModular/Rack) (Vitaly Pronkin's optimised
-fork of VCV Rack 0.6 for Raspberry Pi) to the Akai MPC Live III, run through the MPC 3.11
+fork of VCV Rack 0.6 for Raspberry Pi) to standalone Akai MPCs, run through the MPC 3.11
 Launchers enhancement. Not affiliated with Akai, VCV or the miRack developer.
+
+## Which MPCs
+
+| | Models | Tested |
+| --- | --- | --- |
+| Generation 2 (64-bit) | Live III, XL, One G2, Key 37 G2 | Live III |
+| Generation 1 (32-bit) | One, One+, Live, Live II, X, X SE, Key 61, Key 37 | One |
+
+One download for all of them; `run.sh` picks the right programs, and patches work on both. Generation 1 has a slower
+processor, so expect smaller patches there: watch **DSP** on the toolbar. The Force and models marked as not tested may work.
 
 ## Install
 
@@ -25,7 +35,7 @@ Launchers enhancement. Not affiliated with Akai, VCV or the miRack developer.
 | Force-quit a hung miRack | Keep holding (STOP or fingers) for another 5 s |
 | How busy the audio engine is | **DSP** on the toolbar (red above 85%) |
 
-The MPC's pads, knobs and buttons appear as a MIDI device ("MPC LIVE III") in miRack's MIDI modules.
+The MPC's pads, knobs and buttons appear as a MIDI device (such as "MPC LIVE III" or "MPC One MIDI") in miRack's MIDI modules.
 The Audio Out module connects to the MPC's main outputs 1/2 by itself, at 44.1 kHz.
 
 ## Files
@@ -37,7 +47,7 @@ On the SD card, inside `Launchers/miRack/`:
 | `user/patches/` | Patches. File > Save As fills in the next free name (`Patch 001`, `Patch 002`, ...): tap Save, or type your own on a USB keyboard; File > Open lists them, newest first |
 | `user/presets/` | Module presets (module menu > Save/Load Preset) |
 | `user/autosave.vcv` | The patch is saved here on exit and reloaded next time (no saving while you play, to spare the SD card: use Save As for anything you want to keep) |
-| `plugins/` | Module packs, one folder each |
+| `plugins/` | Module packs, one folder each (`plugin.so` for generation 2, `plugin-arm32.so` for generation 1) |
 | `launch-log.txt`, `user/mirack-log.txt` | Logs, for troubleshooting: only written with `LOGS=1` in `run.sh` (off by default to spare the SD card) |
 
 **Recordings** go to `miRack Recordings/` at the top of the SD card, where the MPC's browser can
@@ -56,7 +66,7 @@ At the top of `Launchers/miRack/run.sh`:
 | `ROTATION` | 270 | Screen orientation (0, 90, 180, 270) |
 | `SCALE` | 1.5 | Size of menus and toolbar |
 | `EXIT_NOTE` | 0x51 | Button to hold for exit (the log lists the notes of buttons you press) |
-| `FAST_CORES` | 1 | 1 = run only on the four fast cores of the Live III; 0 = all eight |
+| `FAST_CORES` | 1 | 1 = run only on the four fast cores of the Live III; 0 = all eight (no effect on generation 1) |
 | `LOGS` | 0 | 1 = write the logs above (for troubleshooting); 0 = no logs, sparing the SD card |
 | `EXIT_HOLD_MS` | 1000 | How long to hold it |
 
@@ -66,7 +76,7 @@ At the top of `Launchers/miRack/run.sh`:
   buffer and turns it onto the portrait panel, and turns touch input to match.
 - `src/mpc/osdialog_mpc.c` and `src/mpc/mpc.cpp` replace desktop file dialogs with touch menus and
   automatic file names.
-- `src/mpc/mpc_audio.cpp` plays through one fixed ALSA device (`plughw:0,0`) instead of RtAudio, whose
+- `src/mpc/mpc_audio.cpp` plays through one fixed ALSA device (the first with an output, found by `run.sh`) instead of RtAudio, whose
   device probing hung the MPC.
 - `mpc/mpc-exit-button.c` watches the STOP button (ALSA sequencer) and the touch screen to close miRack.
 - Changing the version in `mpc/VERSION` (e.g. to `v1.1`) and committing builds everything and publishes
@@ -75,7 +85,8 @@ At the top of `Launchers/miRack/run.sh`:
 - The SD card is mounted noexec, so the launcher copies the program and each `plugin.so` to RAM
   (`/tmp/mirack`) and links the rest of each plugin folder back to the card.
 - `ci/` and `.github/workflows/build-mpc.yml` build the app, its libraries and the module packs for
-  64-bit ARM on GitHub Actions.
+  64-bit and 32-bit ARM on GitHub Actions; `ci/cross-arm32.sh` sets up the 32-bit one, and
+  `ci/test-packs/run-arm32.sh` runs every 32-bit module in an emulator.
 
 ## Licences
 

@@ -1,7 +1,7 @@
-# miRack for the Akai MPC Live III
+# miRack for standalone Akai MPCs
 
-This fork runs miRack (an optimised fork of VCV Rack 0.6) full screen on the **Akai MPC Live III**,
-started from the MPC's Launchers menu (MPC 3.11 or later, Enhancements on): 61 module packs, sound on
+This fork runs miRack (an optimised fork of VCV Rack 0.6) full screen on **standalone Akai MPCs of both generations**
+(tested on the MPC Live III and the first MPC One), started from the MPC's Launchers menu (MPC 3.11 or later, Enhancements on): 61 module packs, sound on
 the main outs at 44.1 kHz, the MPC appearing as a MIDI device, a Recorder module that writes WAV
 files to the SD card, and touch control (tap, drag, two-finger scroll, pinch zoom, a Right click
 button on the toolbar).

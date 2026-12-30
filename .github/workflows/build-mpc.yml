@@ -1,7 +1,7 @@
-name: Build miRack for MPC Live III
+name: Build miRack for MPC
 
 # Builds miRack (with the MPC changes in this repo) and the module packs in ci/pins.tsv for 64-bit
-# ARM, and packages them as one launcher. Artifact: miRack-MPC-Launcher. Unzip it to the root of
+# ARM (Gen 2: Live III, XL...) and 32-bit ARM (Gen 1: One, Live, X, Key...), and packages them as one launcher. Artifact: miRack-MPC-Launcher. Unzip it to the root of
 # the MPC's SD card: it contains Launchers/miRack/.
 
 on:
@@ -80,9 +80,76 @@ jobs:
             ${{ runner.temp }}/out/logs
             ${{ runner.temp }}/out/build-report.txt
 
+  # The same for first-generation MPCs, cross-compiled on an ordinary PC runner.
+  app32:
+    runs-on: ubuntu-24.04
+    container: mirror.gcr.io/library/debian:bookworm
+    timeout-minutes: 60
+    steps:
+      - name: Install build tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates curl cmake make autoconf automake libtool pkg-config perl python3 file
+          git config --global --add safe.directory '*'
+      - uses: actions/checkout@v4
+      - name: Set up for 32-bit ARM
+        run: |
+          bash ci/cross-arm32.sh libasound2-dev:armhf libdrm-dev:armhf libgbm-dev:armhf libegl-dev:armhf libgles-dev:armhf \
+            libudev-dev:armhf zlib1g-dev:armhf libssl-dev:armhf
+      - name: Build miRack
+        run: bash ci/build-app.sh "$RUNNER_TEMP/app"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app32
+          path: ${{ runner.temp }}/app
+
+  plugins32:
+    if: github.event.inputs.plugins != 'none'
+    runs-on: ubuntu-24.04
+    container: mirror.gcr.io/library/debian:bookworm
+    timeout-minutes: 120
+    steps:
+      - name: Install build tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates curl wget cmake make autoconf automake libtool \
+            pkg-config jq zip unzip perl python3 xxd qemu-user-static
+          git config --global --add safe.directory '*'
+      - uses: actions/checkout@v4
+      - name: Set up for 32-bit ARM
+        run: bash ci/cross-arm32.sh libgles-dev:armhf libegl-dev:armhf libjansson-dev:armhf libstdc++6:armhf
+      - name: Prepare plugin SDK from this repo
+        run: sh ci/prepare-plugin-sdk.sh "$RUNNER_TEMP/rack" "$GITHUB_WORKSPACE"
+      - name: Select module packs
+        env:
+          ONLY: ${{ github.event.inputs.plugins }}
+        run: |
+          if [ -n "$ONLY" ] && [ "$ONLY" != all ]; then
+            { grep '^#' ci/pins.tsv; for s in $ONLY; do awk -F'\t' -v s="$s" '$1==s' ci/pins.tsv; done; } > "$RUNNER_TEMP/pins.tsv"
+          else
+            cp ci/pins.tsv "$RUNNER_TEMP/pins.tsv"
+          fi
+          mkdir -p "$RUNNER_TEMP/patches" && cp -r ci/patches/. "$RUNNER_TEMP/patches/"
+      - name: Build module packs
+        run: bash ci/build-plugins.sh "$RUNNER_TEMP/rack" "$RUNNER_TEMP/pins.tsv" "$RUNNER_TEMP/out"
+      - name: Check binaries are 32-bit ARM
+        run: |
+          bad=0
+          for so in "$RUNNER_TEMP"/out/plugins/*/plugin.so; do
+            readelf -h "$so" | grep -q 'Machine: *ARM$' && readelf -A "$so" | grep -q 'VFP registers' || { echo "not 32-bit hard-float ARM: $so"; bad=1; }
+          done
+          exit $bad
+      - name: Run every module in an emulator
+        run: bash ci/test-packs/run-arm32.sh "$RUNNER_TEMP/rack" "$RUNNER_TEMP/out/plugins" "$RUNNER_TEMP/out/emulator-report.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: plugins32
+          path: ${{ runner.temp }}/out
+
   package:
-    needs: [app, plugins]
-    if: always() && needs.app.result == 'success'
+    needs: [app, plugins, app32, plugins32]
+    if: always() && needs.app.result == 'success' && needs.app32.result == 'success'
     runs-on: ubuntu-24.04
     permissions:
       contents: write   # to publish a GitHub Release for version tags
@@ -96,6 +163,15 @@ jobs:
         with:
           name: plugins
           path: plugins-out
+      - uses: actions/download-artifact@v4
+        with:
+          name: app32
+          path: pkg32
+      - uses: actions/download-artifact@v4
+        if: needs.plugins32.result == 'success'
+        with:
+          name: plugins32
+          path: plugins32-out
       - name: Merge
         run: |
           dest=pkg/Launchers/miRack/plugins
@@ -107,6 +183,16 @@ jobs:
             r=$(find plugins-out -name build-report.txt | head -1)
             [ -n "$r" ] && cp "$r" pkg/Launchers/miRack/plugin-build-report.txt
           fi
+          # first-generation MPCs: their programs, and plugin-arm32.so next to each plugin.so; everything else is shared
+          cp -r pkg32/Launchers/miRack/app/bin32 pkg32/Launchers/miRack/app/lib32 pkg/Launchers/miRack/app/
+          for so in plugins32-out/plugins/*/plugin.so; do
+            [ -f "$so" ] || continue
+            s=$(basename "$(dirname "$so")")
+            [ -d "$dest/$s" ] || { echo "$s: only built for 32-bit"; exit 1; }
+            cp "$so" "$dest/$s/plugin-arm32.so"
+            diff -rq "$(dirname "$so")" "$dest/$s" | grep -v -e 'plugin\.so differ' -e 'plugin-arm32\.so' || true
+          done
+          echo "packs without a 32-bit version: $(for d in "$dest"/*/; do [ -f "$d/plugin-arm32.so" ] || basename "$d"; done | tr '\n' ' ')"
           echo "module packs in launcher: $(ls "$dest" | wc -l)"
           ls "$dest"
       - uses: actions/checkout@v4
@@ -115,13 +201,15 @@ jobs:
       - name: Check every module pack can load
         run: |
           bash src/ci/check-plugin-symbols.sh pkg/Launchers/miRack/app/bin/Rack pkg/Launchers/miRack/plugins | tee check.txt
+          bash src/ci/check-plugin-symbols.sh pkg/Launchers/miRack/app/bin32/Rack pkg/Launchers/miRack/plugins plugin-arm32.so | sed 's/^/32-bit: /' | tee -a check.txt
           cat check.txt >> pkg/Launchers/miRack/plugin-build-report.txt
+          [ ! -f plugins32-out/emulator-report.txt ] || { echo; echo "32-bit module test:"; cat plugins32-out/emulator-report.txt; } >> pkg/Launchers/miRack/plugin-build-report.txt
       - uses: actions/upload-artifact@v4
         with:
           name: miRack-MPC-Launcher
           path: pkg
       - name: Publish GitHub Release (new version in mpc/VERSION, or a v* tag)
-        if: needs.plugins.result == 'success' && (startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main')
+        if: needs.plugins.result == 'success' && needs.plugins32.result == 'success' && (startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -131,8 +219,8 @@ jobs:
             echo "Release $tag already exists; change mpc/VERSION to publish a new one."
             exit 0
           fi
-          zipname="miRack-MPC-Live-III-$tag.zip"
+          zipname="miRack-MPC-$tag.zip"
           (cd pkg && zip -qr "../$zipname" Launchers)
           ls -la "$zipname"
           gh release create "$tag" "$zipname" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "miRack for MPC Live III $tag" --notes-file src/mpc/RELEASE_NOTES.md
+            --title "miRack for MPC $tag" --notes-file src/mpc/RELEASE_NOTES.md

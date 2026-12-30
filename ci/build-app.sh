@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build miRack for the MPC Live III (64-bit ARM) and package it as a launcher folder.
+# Build miRack for the MPC (64-bit ARM; 32-bit after ci/cross-arm32.sh) and package it as a launcher folder.
 # Run from the repository root inside debian:bookworm on 64-bit ARM (see .github/workflows).
 # usage: ci/build-app.sh <output dir>
 #   -> <output dir>/Launchers/miRack/{launcher.json, button.png, run.sh, app/...}
@@ -20,8 +20,9 @@ CURL_URL=https://github.com/curl/curl/releases/download/curl-8_11_1/curl-8.11.1.
 RTMIDI_TAG=v3.0.0     # the RtMidi API version Rack 0.6 was written for
 
 # 32-bit build for first-generation MPCs: tools and environment come from ci/cross-arm32.sh
-CONFIGURE_HOST=; NAME=miRack; LAUNCHER_JSON=mpc/launcher/launcher.json
-[ -n "${MPC_ARM32:-}" ] && { CONFIGURE_HOST="--build=x86_64-linux-gnu --host=arm-linux-gnueabihf"; NAME="miRack 32-bit"; LAUNCHER_JSON=mpc/launcher/launcher-32bit.json; }
+# The two builds share one launcher folder: programs in app/bin and app/lib, or app/bin32 and app/lib32.
+CONFIGURE_HOST=; BITS=
+[ -n "${MPC_ARM32:-}" ] && { CONFIGURE_HOST="--build=x86_64-linux-gnu --host=arm-linux-gnueabihf"; BITS=32; }
 
 fetch() { curl -sSfL "$1" | tar xz -C "$SRC"; }
 step() { echo; echo "=== $*"; }
@@ -122,17 +123,17 @@ if [ -z "${LOCAL_TEST:-}" ]; then
 fi
 
 step "package"
-L="$OUT/Launchers/$NAME"
-rm -rf "$L"; mkdir -p "$L/app/bin" "$L/app/lib" "$L/plugins"
-cp mpc/launcher/button.png mpc/launcher/run.sh "$L/"; cp "$LAUNCHER_JSON" "$L/launcher.json"
-strip -o "$L/app/bin/Rack" Rack
-[ -f "$SRC/mpc-exit-button" ] && cp "$SRC/mpc-exit-button" "$L/app/bin/"
-cp -L "${SDL_PREFIX:-$DEP}"/lib/libSDL2-2.0.so.0 "$L/app/lib/"
+L="$OUT/Launchers/miRack"
+rm -rf "$L"; mkdir -p "$L/app/bin$BITS" "$L/app/lib$BITS" "$L/plugins"
+cp mpc/launcher/launcher.json mpc/launcher/button.png mpc/launcher/run.sh "$L/"
+strip -o "$L/app/bin$BITS/Rack" Rack
+[ -f "$SRC/mpc-exit-button" ] && cp "$SRC/mpc-exit-button" "$L/app/bin$BITS/"
+cp -L "${SDL_PREFIX:-$DEP}"/lib/libSDL2-2.0.so.0 "$L/app/lib$BITS/"
 cp -r res template.vcv LICENSE* "$L/app/"
 cp mpc/README-MPC.md "$L/README.txt" 2>/dev/null || true
 
 step "dependency check"
-for f in "$L/app/bin/"* "$L/app/lib/"*; do
+for f in "$L/app/bin$BITS/"* "$L/app/lib$BITS/"*; do
 	echo "-- $(basename "$f")"
 	readelf -d "$f" | grep NEEDED | sed 's/.*\[\(.*\)\]/   needs \1/'
 	echo "   newest glibc symbol: $(objdump -T "$f" | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -1)"
