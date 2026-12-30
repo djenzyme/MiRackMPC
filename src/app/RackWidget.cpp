@@ -644,12 +644,15 @@ void RackWidget::draw(NVGcontext *vg) {
 	nvgAllowMergeSubpaths(vg);
 	int i = 0;
 	for (LightWidget *light : lights) {
+		if (i >= 1024)
+			break;   // no room in lightData
 		light->step();
 
 		float radius = light->box.size.x / 2.0;
 
 		nvgCircle(vg, light->parent->box.pos.x+light->box.pos.x+radius, light->parent->box.pos.y+light->box.pos.y+radius, radius);
-		nvgSubpathTexPos(vg, i/1024., 0.5f);
+		// The middle of this light's pixel: on its edge, some graphics chips (MPC One) read the light before it
+		nvgSubpathTexPos(vg, (i+0.5f)/1024.f, 0.5f);
 		float a = light->color.a;
 		float bga = 1. - light->color.a;
 		lightData[i*4+0] = (light->bgColor.r * bga + light->color.r * a) * 255.;
