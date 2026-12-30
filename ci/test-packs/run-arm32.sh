@@ -9,12 +9,12 @@ W=$(mktemp -d); mkdir "$W/o"
 I="-I$S/include"; for d in include nanovg/src nanosvg/src oui-blendish osdialog pffft tinythread/source speexdsp/include math-neon/src; do I="$I -I$S/dep/$d"; done
 F="-O2 -w -fPIC -mcpu=cortex-a17 -mfpu=neon-vfpv4 -mfloat-abi=hard -DARCH_LIN -DVERSION=0.6 -DSTEPS=4410 -ffast-math -fno-finite-math-only $I"
 export F W
-ls "$S"/src/{app,ui,widgets,dsp}/*.cpp "$S"/src/util/{random,string,system,logger}.cpp "$S"/src/{engine,asset,tags,settings}.cpp "$here/headless_host.cpp" |
+ls "$S"/src/{app,ui,widgets,dsp}/*.cpp "$S"/src/util/{random,string,system,logger,color}.cpp "$S"/src/{engine,asset,tags,settings}.cpp "$here/headless_host.cpp" |
 	xargs -P"$(nproc)" -I{} sh -c 'g++ -std=c++14 $F -c "{}" -o "$W/o/$(echo "{}" | tr / _).o"'
 gcc $F -fno-semantic-interposition -c "$S/dep/pffft/pffft.c" -o "$W/o/pffft.o"
 gcc $F -DFLOATING_POINT -DUSE_SMALLFT -DHAVE_STDINT_H '-DEXPORT=' -c "$S/dep/speexdsp/libspeexdsp/resample.c" -o "$W/o/resample.o"
 # every function that is still missing (drawing, window) becomes one that does nothing
-libs=("$J"); for l in libc.so.6 libm.so.6 libstdc++.so.6 libgcc_s.so.1; do libs+=("$L/$l"); done
+libs=("$J"); for l in libc.so.6 libm.so.6 libstdc++.so.6 libgcc_s.so.1 ld-linux-armhf.so.3; do libs+=("$L/$l"); done
 sos=("$P"/*/plugin.so)
 { nm --defined-only "$W"/o/*.o; for f in "${libs[@]}" "${sos[@]}"; do nm -D --defined-only "$f"; done; } | awk 'NF>=3{print $3}' | sed 's/@.*//' | sort -u > "$W/have"
 { nm -u "$W"/o/*.o; for f in "${sos[@]}"; do nm -D -u "$f"; done; } | awk '$1=="U"{print $2}' | sed 's/@.*//' | sort -u > "$W/need"
@@ -28,5 +28,5 @@ cd "$S"
 export W P J
 ls "$P" | xargs -P"$(nproc)" -I{} sh -c 'VERBOSE=1 timeout -k 5 600 qemu-arm-static -L /usr/arm-linux-gnueabihf -E LD_LIBRARY_PATH=$(dirname $J) "$W/host" "$P/{}" > "$W/{}.txt" 2>&1; s=$?; [ $s = 0 ] || echo "FAILED {}: status $s" >> "$W/{}.txt"'
 cat "$W"/*.txt | grep -v 'missing svg' > "$R" || true
-grep -E 'FAILED|BAD|bad$' "$R" || true
+grep -E 'FAILED|BAD|CRASH|HANGS| at |bad$' "$R" || true
 echo; echo "$(grep -c 'modules ran' "$R") pack(s) ran, $(grep -c '^FAILED' "$R" || true) failed"

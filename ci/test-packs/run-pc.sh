@@ -10,7 +10,7 @@ W=$(mktemp -d); mkdir "$W/o"; J=$(ldconfig -p | awk '/libjansson\.so/{print $NF;
 I="-I$S/include"; for d in include nanovg/src nanosvg/src oui-blendish osdialog pffft tinythread/source speexdsp/include; do I="$I -I$S/dep/$d"; done
 F="-O2 -DSTEPS=4410 -w -fPIC -DARCH_LIN -DVERSION=0.6 -ffast-math -fno-finite-math-only $I"
 export F W
-ls "$S"/src/{app,ui,widgets,dsp}/*.cpp "$S"/src/util/{random,string,system,logger}.cpp "$S"/src/{engine,asset,tags,settings}.cpp "$here/headless_host.cpp" |
+ls "$S"/src/{app,ui,widgets,dsp}/*.cpp "$S"/src/util/{random,string,system,logger,color}.cpp "$S"/src/{engine,asset,tags,settings}.cpp "$here/headless_host.cpp" |
 	xargs -P"$(nproc)" -I{} sh -c 'g++ -std=c++14 $F -c "{}" -o "$W/o/$(echo "{}" | tr / _).o"'
 gcc $F -fno-semantic-interposition -c "$S/dep/pffft/pffft.c" -o "$W/o/pffft.o"
 gcc $F -DFLOATING_POINT -DUSE_SMALLFT -DHAVE_STDINT_H '-DEXPORT=' -c "$S/dep/speexdsp/libspeexdsp/resample.c" -o "$W/o/resample.o"

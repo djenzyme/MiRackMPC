@@ -107,6 +107,10 @@ if [ ! -f dep/pffft/pffft.h ]; then
 	mkdir -p dep/pffft && cp "$SRC/pffft/pffft.h" "$SRC/pffft/pffft.c" dep/pffft/
 fi
 
+# 32-bit ARM: pffft's hand-written convolution insists on 16-byte aligned memory, but new and malloc only give 8 there
+# (crash in Befaco's Spring Reverb). Without the ":128" hints any float array works, at the same speed.
+sed -i 's/,:128\]/]/' dep/pffft/pffft.c
+
 step "miRack (make MPC=1)"
 MAKE_EXTRA=()
 [ -n "${LOCAL_TEST:-}" ] && MAKE_EXTRA=(LDFLAGS="-Wl,--unresolved-symbols=ignore-all")

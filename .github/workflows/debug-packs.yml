@@ -20,7 +20,7 @@ jobs:
         run: apt-get install -y --no-install-recommends build-essential libgles-dev libegl-dev libgl-dev libglew-dev libjansson-dev
       - run: |
           sh ci/prepare-plugin-sdk.sh "$RUNNER_TEMP/rack" "$GITHUB_WORKSPACE"
-          grep -E '^(AmalgamatedHarmonics|BaconMusic|Befaco|Bidoo|Bogaudio|ErraticInstruments|IO-Simple|Koralfx-Modules|SubmarineFree|mscHack|squinkylabs-plug1)	' ci/pins.tsv > "$RUNNER_TEMP/pins.tsv"; mkdir -p "$RUNNER_TEMP/patches"; cp ci/patches/* "$RUNNER_TEMP/patches/"
+          grep -E '^(AmalgamatedHarmonics|BaconMusic|Befaco|Bidoo|Bogaudio|ErraticInstruments|IO-Simple|Koralfx-Modules|SubmarineFree|mscHack|squinkylabs-plug1|ML_modules|NauModular)	' ci/pins.tsv > "$RUNNER_TEMP/pins.tsv"; mkdir -p "$RUNNER_TEMP/patches"; cp ci/patches/* "$RUNNER_TEMP/patches/"
           bash ci/build-plugins.sh "$RUNNER_TEMP/rack" "$RUNNER_TEMP/pins.tsv" "$RUNNER_TEMP/out"
       - run: |
           cd "$RUNNER_TEMP/out/plugins"

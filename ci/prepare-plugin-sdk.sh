@@ -48,6 +48,9 @@ cp "$T/rtmidi/RtMidi.h" dep/include/rtmidi/
 cp dep/glfw/include/GLFW/*.h dep/include/GLFW/
 cp "$T/pffft/pffft.h" "$T/pffft/pffft.c" dep/pffft/
 cp dep/optimized-routines/math/include/arm_math.h dep/include/
+# 32-bit ARM: pffft's hand-written convolution insists on 16-byte aligned memory, but new and malloc only give 8 there
+# (crash in Befaco's Spring Reverb). Without the ":128" hints any float array works, at the same speed.
+sed -i 's/,:128\]/]/' dep/pffft/pffft.c
 # x86 SIMD -> NEON for plugins: maintained sse2neon (MIT) plus a few extra MMX helpers.
 git clone -q https://github.com/DLTcollab/sse2neon "$T/sse2neon"
 git -C "$T/sse2neon" checkout -q 2272251cc3ad9cba8b8c47c4065811cfb396b802
