@@ -26,7 +26,7 @@ printf '#include <math.h>\nfloat ARM__powf(float a, float b) { return powf(a, b)
 g++ -rdynamic -o "$W/host" "$W"/o/*.o "$W/stubs.o" "$W/powf.o" -Wl,--no-as-needed "$J" -ldl -lpthread
 cd "$S"
 export W P J
-ls "$P" | xargs -P"$(nproc)" -I{} sh -c 'timeout -k 5 600 qemu-arm-static -L /usr/arm-linux-gnueabihf -E LD_LIBRARY_PATH=$(dirname $J) "$W/host" "$P/{}" > "$W/{}.txt" 2>&1; s=$?; [ $s = 0 ] || echo "FAILED {}: status $s" >> "$W/{}.txt"'
+ls "$P" | xargs -P"$(nproc)" -I{} sh -c 'VERBOSE=1 timeout -k 5 600 qemu-arm-static -L /usr/arm-linux-gnueabihf -E LD_LIBRARY_PATH=$(dirname $J) "$W/host" "$P/{}" > "$W/{}.txt" 2>&1; s=$?; [ $s = 0 ] || echo "FAILED {}: status $s" >> "$W/{}.txt"'
 cat "$W"/*.txt | grep -v 'missing svg' > "$R" || true
 grep -E 'FAILED|BAD|bad$' "$R" || true
 echo; echo "$(grep -c 'modules ran' "$R") pack(s) ran, $(grep -c '^FAILED' "$R" || true) failed"

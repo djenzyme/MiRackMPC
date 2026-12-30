@@ -3,6 +3,8 @@
 #include "window.hpp"
 #include "asset.hpp"
 #include <dlfcn.h>
+#include <signal.h>
+#include <ucontext.h>
 #include <math.h>
 #include <unistd.h>
 #define NANOSVG_IMPLEMENTATION
@@ -20,15 +22,25 @@ Font::Font(const std::string&){handle=0;} Font::~Font(){} std::shared_ptr<Font> 
 }
 static bool has(Plugin*p,const char*s){for(auto*m:p->models)if(m->slug==s)return true;return false;}
 static Model*get(Plugin*p,const char*s){for(auto*m:p->models)if(m->slug==s)return m;printf("no %s\n",s);exit(1);}
+static const char*stage="start"; static std::string cur;
+static void where(const char*n,void*a){ Dl_info i; if(dladdr(a,&i)&&i.dli_fname) printf("    %s %s+0x%lx %s\n",n,i.dli_fname,(unsigned long)((char*)a-(char*)i.dli_fbase),i.dli_sname?i.dli_sname:"?"); else printf("    %s %p\n",n,a); }
+static void crash(int sig,siginfo_t*si,void*u){ printf("  CRASH in %s, %s: signal %d, address %p\n",cur.c_str(),stage,sig,si->si_addr);
+#ifdef __arm__
+ auto&m=((ucontext_t*)u)->uc_mcontext; where("at",(void*)m.arm_pc); where("from",(void*)m.arm_lr);
+#elif defined __x86_64__
+ where("at",(void*)((ucontext_t*)u)->uc_mcontext.gregs[REG_RIP]);
+#endif
+ _exit(128+sig); }
 int main(int c,char**v){
+ struct sigaction sa; memset(&sa,0,sizeof sa); sa.sa_sigaction=crash; sa.sa_flags=SA_SIGINFO; for(int q:{SIGSEGV,SIGBUS,SIGILL,SIGFPE,SIGABRT}) sigaction(q,&sa,NULL);
  setbuf(stdout,NULL); assetInit(); engineInit(); engineSetSampleRate(44100); gRackWidget=new RackWidget;
  std::vector<Plugin*> ps;
  for(int i=1;i<c;i++){ std::string d=v[i]; void*h=dlopen((d+"/plugin.so").c_str(),RTLD_NOW); if(!h){printf("%s: %s\n",v[i],dlerror());return 1;}
   auto f=(void(*)(Plugin*))dlsym(h,"init"); auto*p=new Plugin; p->path=d; p->handle=h; f(p); ps.push_back(p);
-  int ok=0,bad=0; for(auto*m:p->models){ ModuleWidget*w=m->createModuleWidget(); Module*M=w->module; 
-   bool finite=true; json_t*j=w->toJson(); for(auto&o:M?M->inputs:std::vector<Input>()){} if(M){ for(size_t k=0;k<M->inputs.size();k++)M->inputs[k].active=true; for(auto&o:M->outputs)o.active=true;
-    for(int n=0;n<STEPS;n++){ for(size_t k=0;k<M->inputs.size();k++)M->inputs[k].value=5*sinf(2*M_PI*(110*(k+1))*n/44100.f); M->step(); for(auto&o:M->outputs) if(!std::isfinite(o.value))finite=false; } }
-   w->fromJson(j); if(finite&&w->box.size.x>0&&m->name!="?")ok++; else {bad++;printf("  BAD %s finite=%d w=%f\n",m->slug.c_str(),finite,w->box.size.x);} }
+  int ok=0,bad=0; for(auto*m:p->models){ cur=m->slug; stage="opening"; if(getenv("VERBOSE"))printf("  %s\n",m->slug.c_str()); ModuleWidget*w=m->createModuleWidget(); Module*M=w->module; 
+   bool finite=true; stage="saving"; json_t*j=w->toJson(); for(auto&o:M?M->inputs:std::vector<Input>()){} if(M){ for(size_t k=0;k<M->inputs.size();k++)M->inputs[k].active=true; for(auto&o:M->outputs)o.active=true;
+    stage="running"; for(int n=0;n<STEPS;n++){ for(size_t k=0;k<M->inputs.size();k++)M->inputs[k].value=5*sinf(2*M_PI*(110*(k+1))*n/44100.f); M->step(); for(auto&o:M->outputs) if(!std::isfinite(o.value))finite=false; } }
+   stage="loading"; w->fromJson(j); if(finite&&w->box.size.x>0&&m->name!="?")ok++; else {bad++;printf("  BAD %s finite=%d w=%f\n",m->slug.c_str(),finite,w->box.size.x);} }
   printf("%s %s: %d modules ran, %d bad\n",p->slug.c_str(),p->version.c_str(),ok,bad); }
  // Sound check: MI ADSR (v1 source) opened by a gate, controls level of MI... print shape
  if(ps.size()==2&&has(ps[0],"EvenVCO")&&has(ps[1],"ADSR")){ Plugin*B=ps[0],*A=ps[1]; auto*vco=B->models.size()?get(B,"EvenVCO")->createModuleWidget():0; auto*env=get(A,"ADSR")->createModuleWidget();
